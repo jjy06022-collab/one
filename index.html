@@ -1,0 +1,357 @@
+<title>어선 승선원 신고 앱 프로토타입</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 레이아웃: 상단에 iPhone 15 Pro 목업 1대, 하단에 사용자 플로우(클릭 시 화면 전환). 디자인 미적용 와이어프레임(회색조) */
+:root{--bg:#f2f2f2;--fg:#222;--sub:#777;--line:#bbb;--fill:#e4e4e4;--fill2:#d6d6d6;--screen:#fff;--body:#1c1c1e;--on:#222;--onfg:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#161616;--fg:#e8e8e8;--sub:#999;--line:#555;--fill:#2a2a2a;--fill2:#3a3a3a;--screen:#1e1e1e;--body:#555;--on:#e8e8e8;--onfg:#161616;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#161616;--fg:#e8e8e8;--sub:#999;--line:#555;--fill:#2a2a2a;--fill2:#3a3a3a;--screen:#1e1e1e;--body:#555;--on:#e8e8e8;--onfg:#161616;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;padding-block:24px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font-size:18px;margin:0 0 4px;text-align:center}
+.lead{font-size:13px;color:var(--sub);text-align:center;margin:0 0 20px}
+.stage{display:flex;justify-content:center}
+
+/* iPhone 15 Pro: 393x852 pt, 외곽 베젤 포함 */
+.phone{width:413px;height:872px;border-radius:68px;background:var(--body);padding:10px;position:relative;flex:none;transform-origin:top center}
+.wrap{display:flex;justify-content:center;height:calc(872px*var(--s,1))}
+.screen{width:393px;height:852px;border-radius:58px;background:var(--screen);overflow:hidden;position:relative}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:124px;height:36px;border-radius:20px;background:#000;z-index:5}
+.status{position:absolute;top:0;left:0;right:0;height:54px;display:flex;justify-content:space-between;align-items:center;padding:6px 34px 0;font-size:15px;font-weight:600;z-index:4}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:5px;border-radius:3px;background:var(--fg);opacity:.6;z-index:5}
+.page{position:absolute;inset:0;padding:64px 20px 34px;display:none;flex-direction:column}
+.page.on{display:flex}
+
+/* 공통 와이어프레임 요소 */
+.box{border:1.5px solid var(--line);background:var(--fill);border-radius:8px}
+.ph{border:1.5px dashed var(--line);background:var(--fill);display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:12px}
+.t1{font-size:22px;font-weight:700}.t2{font-size:15px;font-weight:600}.t3{font-size:13px;color:var(--sub)}
+.btn{border:1.5px solid var(--line);background:var(--fill);border-radius:8px;height:50px;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--fg);font-family:inherit;width:100%;cursor:pointer}
+.btn.pri{background:var(--on);color:var(--onfg);border-color:var(--on)}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field label{font-size:12px;color:var(--sub)}
+.field input{height:48px;border:1.5px solid var(--line);background:var(--screen);color:var(--fg);border-radius:8px;padding:0 12px;font-size:15px;font-family:inherit}
+.row{display:flex;gap:10px}.grow{flex:1}
+
+/* 스플래시 */
+#splash{align-items:center;justify-content:center;gap:16px;cursor:pointer}
+#splash .logo{width:110px;height:110px}
+.hint{position:absolute;bottom:60px;left:0;right:0;text-align:center}
+
+/* 홈 */
+.tabbar{margin:auto -20px -34px;border-top:1.5px solid var(--line);height:84px;display:flex;padding-top:8px}
+.tabbar div{flex:1;text-align:center;font-size:11px;color:var(--sub)}
+.tabbar div.cur{color:var(--fg);font-weight:700}
+.tabbar i{display:block;width:24px;height:24px;margin:0 auto 4px;border:1.5px solid var(--line);border-radius:6px;background:var(--fill)}
+.list .it{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line);font-size:13px}
+.big{height:96px;flex-direction:column;gap:4px;text-align:center;line-height:1.3}
+
+/* 플로우 */
+.flow{max-width:900px;margin:32px auto 0}
+.flow h2{font-size:15px;margin:0 0 4px}
+.flow p{font-size:12px;color:var(--sub);margin:0 0 14px}
+.steps{display:flex;flex-wrap:wrap;gap:8px 4px;align-items:center}
+.step{border:1.5px solid var(--line);background:var(--fill);color:var(--fg);border-radius:8px;padding:10px 14px;font-size:13px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:2px;text-align:left}
+.step small{font-size:11px;color:var(--sub)}
+.step.cur{background:var(--on);color:var(--onfg);border-color:var(--on)}
+.step.cur small{color:var(--onfg);opacity:.75}
+.step.todo{border-style:dashed;cursor:default;opacity:.55}
+.arrow{color:var(--sub);padding:0 2px}
+.branch{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px 4px;align-items:center}
+.lab{font-size:11px;color:var(--sub);margin-right:6px}
+.hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.hd .back{width:36px;height:36px;border:1.5px solid var(--line);background:var(--fill);color:var(--fg);border-radius:8px;font-size:18px;cursor:pointer;font-family:inherit}
+.prog{height:4px;background:var(--fill2);border-radius:2px;margin:10px 0 18px}.prog i{display:block;height:100%;background:var(--on);border-radius:2px}
+.kv{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.kv span:first-child{color:var(--sub)}
+.opt{flex-direction:column;height:84px;gap:2px}.opt.sel{border-color:var(--on);border-width:2.5px}
+.crew{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;font-size:14px}
+.crew .av{width:34px;height:34px;border-radius:17px;background:var(--fill2);flex:none}
+.foot{margin-top:auto}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px;margin-bottom:12px}.chk i{width:20px;height:20px;border:1.5px solid var(--line);border-radius:4px;background:var(--fill);flex:none}
+.check{width:88px;height:88px;border-radius:44px;border:2px solid var(--on);display:flex;align-items:center;justify-content:center;font-size:40px;margin:80px auto 20px}
+.scr{flex:1;min-height:0;overflow-y:auto;margin:0 -6px;padding:0 6px}
+.seg{display:flex;gap:8px;margin-bottom:14px}.seg .opt{height:42px;flex-direction:row;font-size:14px}
+.field.s input{height:44px}.field.s{margin-bottom:10px}
+.chips{display:flex;gap:8px;margin:4px 0 8px}.chips .opt{height:34px;width:auto;padding:0 16px;font-size:13px;flex:none;border-radius:17px}
+.pill{font-size:11px;border:1.5px solid var(--line);border-radius:10px;padding:2px 8px;background:var(--fill);color:var(--fg)}
+.hi{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;font-size:14px;cursor:pointer}
+.tl{display:flex;align-items:center;margin:6px 0 18px;font-size:12px}.tl b{width:14px;height:14px;border-radius:7px;background:var(--on);flex:none}.tl b.off{background:var(--fill2)}.tl hr{flex:1;border:0;border-top:2px solid var(--on);margin:0 6px}.tl hr.off{border-color:var(--fill2)}
+.mr{display:flex;justify-content:space-between;padding:13px 0;border-bottom:1px solid var(--line);font-size:14px}
+.grp{font-size:11px;color:var(--sub);width:100%;margin-top:6px}
+button:focus-visible,input:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+</style>
+
+<h1>어선 승선원 신고 앱</h1>
+<p class="lead">승선원 명부 최초 신고 · 승선원 변동 신고 / 와이어프레임 (디자인 미적용)</p>
+
+<div class="stage"><div class="wrap" id="wrap"><div class="phone" id="phone"><div class="screen">
+  <div class="island"></div>
+  <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+
+  <!-- 스플래시 -->
+  <section class="page on" id="splash" aria-label="스플래시">
+    <div class="ph logo">로고</div>
+    <div class="t1">앱 이름</div>
+    <div class="t3">어선 승선원 명부 신고</div>
+    <div class="t3 hint">화면을 누르면 다음으로 이동 (2.5초 후 자동)</div>
+  </section>
+
+  <!-- 로그인 -->
+  <section class="page" id="login" aria-label="로그인">
+    <div class="ph" style="width:64px;height:64px;margin:30px 0 16px">로고</div>
+    <div class="t1">로그인</div>
+    <div class="t3" style="margin:4px 0 28px">승선원 명부 신고를 시작하세요</div>
+    <div class="field"><label for="uid">아이디</label><input id="uid" placeholder="아이디 입력"></div>
+    <div class="field"><label for="pw">비밀번호</label><input id="pw" type="password" placeholder="비밀번호 입력"></div>
+    <button class="btn pri" data-go="home" style="margin-top:6px">로그인</button>
+    <div class="row t3" style="justify-content:center;gap:16px;margin:16px 0 28px"><span>아이디 찾기</span><span>비밀번호 찾기</span><span>회원가입</span></div>
+    <div class="t3" style="text-align:center;margin-bottom:10px">── 간편 로그인 ──</div>
+    <div class="row"><div class="btn grow" style="height:44px;font-weight:400">공동인증서</div><div class="btn grow" style="height:44px;font-weight:400">간편인증</div></div>
+  </section>
+
+  <!-- 홈 -->
+  <section class="page" id="home" aria-label="홈">
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div><div class="t3">안녕하세요</div><div class="t2">사용자 이름 님</div></div>
+      <div class="box" style="width:40px;height:40px;border-radius:20px"></div>
+    </div>
+    <div class="box" style="padding:14px;margin-bottom:14px">
+      <div class="t3">선택된 선박</div>
+      <div class="row" style="justify-content:space-between;align-items:center"><div class="t2">선박명 (어선번호)</div><span class="t3">변경 ▾</span></div>
+    </div>
+    <div class="row" style="margin-bottom:18px">
+      <div class="btn big grow" data-go="ship" data-mode="first"><span class="t2">승선원 명부</span><span class="t2">최초 신고</span></div>
+      <div class="btn big grow" data-go="ctype" data-mode="change"><span class="t2">승선원</span><span class="t2">변동 신고</span></div>
+    </div>
+    <div class="row" style="justify-content:space-between;align-items:baseline"><div class="t2">최근 신고 내역</div><span class="t3" data-go="history" style="cursor:pointer">전체보기</span></div>
+    <div class="list">
+      <div class="it" data-go="detail"><span>변동 신고 · 승선 2명</span><span class="t3">00.00.00 · 접수</span></div>
+      <div class="it" data-go="detail"><span>최초 신고 · 승선원 6명</span><span class="t3">00.00.00 · 완료</span></div>
+      <div class="it" data-go="detail"><span>변동 신고 · 하선 1명</span><span class="t3">00.00.00 · 완료</span></div>
+    </div>
+    <div class="tabbar">
+      <div class="cur" data-go="home"><i></i>홈</div><div><i></i>신고</div><div data-go="history"><i></i>내역</div><div data-go="mypage"><i></i>내 정보</div>
+    </div>
+  </section>
+
+  <!-- 최초 신고 1: 선박 확인 -->
+  <section class="page" id="ship" aria-label="선박 확인">
+    <div class="hd"><button class="back" data-back>‹</button><div class="t2">승선원 명부 최초 신고</div></div>
+    <div class="prog"><i style="width:33%"></i></div>
+    <div class="t1" style="margin-bottom:4px">선박 정보 확인</div>
+    <div class="t3" style="margin-bottom:14px">신고할 선박이 맞는지 확인하세요 (1/3)</div>
+    <div class="kv"><span>선박명</span><span>선박명</span></div>
+    <div class="kv"><span>어선번호</span><span>00-0000</span></div>
+    <div class="kv"><span>총톤수</span><span>00톤</span></div>
+    <div class="kv"><span>선적항</span><span>○○항</span></div>
+    <div class="kv"><span>어업 종류</span><span>○○어업</span></div>
+    <div class="t3" style="margin-top:12px">선박이 다르면 홈에서 선박을 변경하세요.</div>
+    <div class="foot"><button class="btn pri" data-go="crew" data-mode="first">다음</button></div>
+  </section>
+
+  <!-- 변동 신고 1: 변동 유형 -->
+  <section class="page" id="ctype" aria-label="변동 유형">
+    <div class="hd"><button class="back" data-back>‹</button><div class="t2">승선원 변동 신고</div></div>
+    <div class="prog"><i style="width:33%"></i></div>
+    <div class="t1" style="margin-bottom:4px">변동 유형 선택</div>
+    <div class="t3" style="margin-bottom:14px">어떤 변동이 있었나요? (1/3)</div>
+    <div class="row" style="margin-bottom:18px">
+      <div class="btn opt grow sel"><span class="t2">승선</span><span class="t3">새로 탑승</span></div>
+      <div class="btn opt grow"><span class="t2">하선</span><span class="t3">배에서 내림</span></div>
+    </div>
+    <div class="field"><label for="cdate">변동 일자</label><input id="cdate" placeholder="0000.00.00"></div>
+    <div class="field"><label for="cport">변동 장소(항·포구)</label><input id="cport" placeholder="항·포구 입력"></div>
+    <div class="foot"><button class="btn pri" data-go="crew" data-mode="change">다음</button></div>
+  </section>
+
+  <!-- 승선원 입력 (최초/변동 공용) -->
+  <section class="page" id="crew" aria-label="승선원 입력">
+    <div class="hd"><button class="back" data-back>‹</button><div class="t2" id="crewTitle">승선원 명부 최초 신고</div></div>
+    <div class="prog"><i style="width:66%"></i></div>
+    <div class="t1" style="margin-bottom:4px" id="crewH">승선원 입력</div>
+    <div class="t3" style="margin-bottom:14px" id="crewSub">승선원을 모두 등록하세요 (2/3)</div>
+    <div class="box crew"><div class="av"></div><div class="grow"><div class="t2">홍길동</div><div class="t3">선장 · 내국인</div></div><span class="t3" data-go="crewform" style="cursor:pointer;padding:8px">수정</span></div>
+    <div class="box crew"><div class="av"></div><div class="grow"><div class="t2">김철수</div><div class="t3">기관장 · 내국인</div></div><span class="t3" data-go="crewform" style="cursor:pointer;padding:8px">수정</span></div>
+    <div class="box crew"><div class="av"></div><div class="grow"><div class="t2">응우옌 반 A</div><div class="t3">갑판원 · 외국인</div></div><span class="t3" data-go="crewform" style="cursor:pointer;padding:8px">수정</span></div>
+    <div class="btn" data-go="crewform" style="border-style:dashed;height:44px;font-weight:400">＋ 승선원 추가 (신분증 촬영 / 직접 입력)</div>
+    <div class="foot"><button class="btn pri" data-go="confirm">다음 (<span id="crewN">3</span>명)</button></div>
+  </section>
+
+  <!-- 확인·제출 (공용) -->
+  <section class="page" id="confirm" aria-label="확인 및 제출">
+    <div class="hd"><button class="back" data-back>‹</button><div class="t2" id="confTitle">승선원 명부 최초 신고</div></div>
+    <div class="prog"><i style="width:100%"></i></div>
+    <div class="t1" style="margin-bottom:4px">신고 내용 확인</div>
+    <div class="t3" style="margin-bottom:14px">제출 전에 내용을 확인하세요 (3/3)</div>
+    <div class="kv"><span>신고 유형</span><span id="confType">최초 신고</span></div>
+    <div class="kv"><span>선박</span><span>선박명 (00-0000)</span></div>
+    <div class="kv" id="confChg"><span>변동</span><span>승선 · 0000.00.00 · ○○항</span></div>
+    <div class="kv"><span>승선원 수</span><span>3명</span></div>
+    <div class="foot">
+      <div class="chk"><i></i>입력한 내용이 사실과 같음을 확인합니다</div>
+      <button class="btn pri" data-go="done">신고 제출</button>
+    </div>
+  </section>
+
+  <!-- 신고 완료 -->
+  <section class="page" id="done" aria-label="신고 완료">
+    <div class="check">✓</div>
+    <div class="t1" style="text-align:center;margin-bottom:6px">신고가 접수되었습니다</div>
+    <div class="t3" style="text-align:center">접수번호 0000-000000</div>
+    <div class="foot">
+      <div class="btn" data-go="history" style="margin-bottom:10px;font-weight:400">신고 내역 보기</div>
+      <button class="btn pri" data-go="home">홈으로</button>
+    </div>
+  </section>
+
+  <!-- 승선원 추가·수정 -->
+  <section class="page" id="crewform" aria-label="승선원 정보 입력">
+    <div class="hd"><button class="back" data-back>‹</button><div class="t2">승선원 정보 입력</div></div>
+    <div class="ph" style="height:54px;margin:8px 0 12px;border-radius:8px">신분증 촬영으로 자동 입력 (선택)</div>
+    <div class="scr">
+      <div class="seg"><div class="btn opt grow sel">내국인</div><div class="btn opt grow">외국인</div></div>
+      <div class="field s"><label for="f1">성명</label><input id="f1" placeholder="성명"></div>
+      <div class="field s"><label for="f2">생년월일</label><input id="f2" placeholder="0000.00.00"></div>
+      <div class="seg" style="margin-bottom:10px"><div class="btn opt grow sel">남</div><div class="btn opt grow">여</div></div>
+      <div class="field s"><label for="f3">국적</label><input id="f3" placeholder="대한민국"></div>
+      <div class="field s"><label for="f4">주민등록번호 / 외국인등록번호·여권번호</label><input id="f4" placeholder="신분 확인 번호"></div>
+      <div class="field s"><label for="f5">직책</label><input id="f5" placeholder="선장 · 기관장 · 항해사 · 갑판원 등"></div>
+      <div class="field s"><label for="f6">선원수첩 번호 (해당 시)</label><input id="f6" placeholder="번호 입력"></div>
+      <div class="field s"><label for="f7">휴대전화</label><input id="f7" placeholder="010-0000-0000"></div>
+      <div class="field s"><label for="f8">비상 연락처 (가족 등)</label><input id="f8" placeholder="010-0000-0000"></div>
+      <div class="field s"><label for="f9">승선일</label><input id="f9" placeholder="0000.00.00"></div>
+    </div>
+    <div style="padding-top:10px"><button class="btn pri" data-go="crew">저장</button></div>
+  </section>
+
+  <!-- 신고 내역 -->
+  <section class="page" id="history" aria-label="신고 내역">
+    <div class="t1" style="margin-bottom:8px">신고 내역</div>
+    <div class="chips"><div class="btn opt sel">전체</div><div class="btn opt">최초 신고</div><div class="btn opt">변동 신고</div></div>
+    <div class="scr">
+      <div class="hi" data-go="detail"><div><div class="t2">변동 신고 · 승선 2명</div><div class="t3">00.00.00 · 선박명</div></div><span class="pill">접수</span></div>
+      <div class="hi" data-go="detail"><div><div class="t2">최초 신고 · 승선원 6명</div><div class="t3">00.00.00 · 선박명</div></div><span class="pill">완료</span></div>
+      <div class="hi" data-go="detail"><div><div class="t2">변동 신고 · 하선 1명</div><div class="t3">00.00.00 · 선박명</div></div><span class="pill">완료</span></div>
+      <div class="hi" data-go="detail"><div><div class="t2">변동 신고 · 승선 1명</div><div class="t3">00.00.00 · 선박명</div></div><span class="pill">반려</span></div>
+    </div>
+    <div class="tabbar">
+      <div data-go="home"><i></i>홈</div><div><i></i>신고</div><div class="cur"><i></i>내역</div><div data-go="mypage"><i></i>내 정보</div>
+    </div>
+  </section>
+
+  <!-- 신고 상세 -->
+  <section class="page" id="detail" aria-label="신고 상세">
+    <div class="hd"><button class="back" data-back>‹</button><div class="t2">신고 상세</div></div>
+    <div class="row" style="justify-content:space-between;align-items:center;margin:10px 0 6px"><div class="t1">변동 신고</div><span class="pill">접수</span></div>
+    <div class="t3" style="margin-bottom:12px">접수번호 0000-000000</div>
+    <div class="tl"><b></b><hr><b></b><hr class="off"><b class="off"></b></div>
+    <div class="row t3" style="justify-content:space-between;margin:-12px 0 14px"><span>제출</span><span>접수</span><span>처리 완료</span></div>
+    <div class="kv"><span>선박</span><span>선박명 (00-0000)</span></div>
+    <div class="kv"><span>변동</span><span>승선 · 0000.00.00 · ○○항</span></div>
+    <div class="kv"><span>신고일</span><span>0000.00.00</span></div>
+    <div class="t2" style="margin:14px 0 8px">변동 승선원 (2명)</div>
+    <div class="box crew"><div class="av"></div><div class="grow"><div class="t2">홍길동</div><div class="t3">갑판원 · 내국인</div></div></div>
+    <div class="box crew"><div class="av"></div><div class="grow"><div class="t2">응우옌 반 A</div><div class="t3">갑판원 · 외국인</div></div></div>
+    <div class="foot"><div class="btn">정정 신고</div></div>
+  </section>
+
+  <!-- 내 정보 -->
+  <section class="page" id="mypage" aria-label="내 정보">
+    <div class="t1" style="margin-bottom:12px">내 정보</div>
+    <div class="scr">
+      <div class="box crew" style="padding:14px"><div class="av" style="width:48px;height:48px;border-radius:24px"></div><div class="grow"><div class="t2">사용자 이름</div><div class="t3">아이디 · 선주 / 선장</div></div><span class="t3">수정</span></div>
+      <div class="t3" style="margin:14px 0 4px">선박</div>
+      <div class="mr"><span>내 선박 관리</span><span class="t3">선박명 외 1척 ›</span></div>
+      <div class="mr"><span>선박 변경</span><span class="t3">›</span></div>
+      <div class="t3" style="margin:14px 0 4px">설정</div>
+      <div class="mr"><span>알림 설정</span><span class="t3">켜짐 ›</span></div>
+      <div class="mr"><span>비밀번호 변경</span><span class="t3">›</span></div>
+      <div class="mr"><span>간편 로그인 설정</span><span class="t3">›</span></div>
+      <div class="t3" style="margin:14px 0 4px">안내</div>
+      <div class="mr"><span>공지사항</span><span class="t3">›</span></div>
+      <div class="mr"><span>이용 안내 · 문의</span><span class="t3">›</span></div>
+      <div class="mr"><span>앱 버전</span><span class="t3">0.0.0</span></div>
+      <div class="btn" data-go="login" style="margin-top:16px;height:44px;font-weight:400">로그아웃</div>
+    </div>
+    <div class="tabbar">
+      <div data-go="home"><i></i>홈</div><div><i></i>신고</div><div data-go="history"><i></i>내역</div><div class="cur"><i></i>내 정보</div>
+    </div>
+  </section>
+
+  <div class="homebar"></div>
+</div></div></div></div>
+
+<div class="flow">
+  <h2>사용자 플로우</h2>
+  <p>만들어진 화면(실선)은 눌러서 이동할 수 있습니다. 점선은 다음 단계에서 만들 화면입니다.</p>
+  <div class="steps" id="steps">
+    <button class="step" data-go="splash">스플래시<small>앱 실행</small></button><span class="arrow">→</span>
+    <button class="step" data-go="login">로그인<small>아이디 / 간편인증</small></button><span class="arrow">→</span>
+    <button class="step" data-go="home">홈<small>선박 선택 · 신고 메뉴</small></button><span class="arrow">→</span>
+    <span class="lab">신고 유형 선택</span>
+  </div>
+  <div class="branch">
+    <span class="grp">A. 승선원 명부 최초 신고</span>
+    <button class="step" data-go="ship" data-mode="first">선박 확인<small>1/3</small></button><span class="arrow">→</span>
+    <button class="step" data-go="crew" data-mode="first">승선원 입력<small>2/3</small></button><span class="arrow">→</span>
+    <button class="step" data-go="confirm" data-mode="first">확인·제출<small>3/3</small></button><span class="arrow">→</span>
+    <button class="step" data-go="done">신고 완료<small>접수번호</small></button>
+  </div>
+  <div class="branch">
+    <span class="grp">B. 승선원 변동 신고</span>
+    <button class="step" data-go="ctype" data-mode="change">변동 유형<small>승선 / 하선 · 1/3</small></button><span class="arrow">→</span>
+    <button class="step" data-go="crew" data-mode="change">승선원 입력<small>2/3</small></button><span class="arrow">→</span>
+    <button class="step" data-go="confirm" data-mode="change">확인·제출<small>3/3</small></button><span class="arrow">→</span>
+    <button class="step" data-go="done">신고 완료<small>접수번호</small></button>
+  </div>
+  <div class="branch">
+    <span class="grp">공통. 승선원 추가·수정 (승선원 입력 화면에서 진입)</span>
+    <button class="step" data-go="crewform">승선원 정보 입력<small>신분증 촬영 / 직접 입력</small></button>
+  </div>
+  <div class="branch">
+    <span class="grp">C. 신고 내역 조회 (홈 · 하단 탭 · 신고 완료에서 진입)</span>
+    <button class="step" data-go="history">신고 내역<small>목록 · 상태</small></button><span class="arrow">→</span>
+    <button class="step" data-go="detail">신고 상세<small>처리 단계 · 정정 신고</small></button>
+  </div>
+  <div class="branch">
+    <span class="grp">D. 내 정보 (하단 탭에서 진입)</span>
+    <button class="step" data-go="mypage">내 정보<small>프로필 · 선박 · 설정</small></button><span class="arrow">→</span>
+    <button class="step" data-go="login">로그아웃<small>로그인으로 이동</small></button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var ids=["splash","login","home","ship","ctype","crew","confirm","done","crewform","history","detail","mypage"],timer=null,mode="first";
+  function $(i){return document.getElementById(i)}
+  function show(id){
+    if(ids.indexOf(id)<0)id="splash";
+    var f=mode==="first";
+    $("crewTitle").textContent=$("confTitle").textContent=f?"승선원 명부 최초 신고":"승선원 변동 신고";
+    $("crewH").textContent=f?"승선원 입력":"변동 승선원 입력";
+    $("crewSub").textContent=f?"승선원을 모두 등록하세요 (2/3)":"승선·하선하는 승선원을 선택하세요 (2/3)";
+    $("confType").textContent=f?"최초 신고":"변동 신고";
+    $("confChg").hidden=f;
+    ids.forEach(function(p){$(p).classList.toggle("on",p===id)});
+    document.querySelectorAll(".step[data-go]").forEach(function(b){b.classList.toggle("cur",b.dataset.go===id&&(!b.dataset.mode||b.dataset.mode===mode))});
+    clearTimeout(timer);
+    if(id==="splash")timer=setTimeout(function(){go("login")},2500);
+  }
+  function go(id){if(location.hash!=="#"+id)location.hash=id;else show(id)}
+  document.addEventListener("click",function(e){
+    if(e.target.closest("[data-back]")){var cur=ids.filter(function(p){return $(p).classList.contains("on")})[0];
+      var m={ship:"home",ctype:"home",crew:mode==="first"?"ship":"ctype",confirm:"crew",crewform:"crew",detail:"history"};go(m[cur]||"home");return}
+    var o=e.target.closest(".opt");if(o){o.parentNode.querySelectorAll(".opt").forEach(function(x){x.classList.toggle("sel",x===o)});return}
+    var t=e.target.closest("[data-go]");if(t){if(t.dataset.mode)mode=t.dataset.mode;go(t.dataset.go);return}
+    if(e.target.closest("#splash"))go("login");
+  });
+  window.addEventListener("hashchange",function(){show(location.hash.slice(1))});
+  function fit(){
+    var s=Math.min(1,(document.documentElement.clientWidth-32)/413);
+    document.getElementById("phone").style.transform="scale("+s+")";
+    document.getElementById("wrap").style.setProperty("--s",s);
+    document.getElementById("wrap").style.width=(413*s)+"px";
+  }
+  window.addEventListener("resize",fit);fit();
+  show(location.hash.slice(1)||"splash");
+})();
+</script>
