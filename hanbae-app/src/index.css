@@ -23,9 +23,10 @@ button, input { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid #000; outline-offset: 2px; }
 
 /* 기기 프레임 */
-.stage { min-height: 100dvh; display: grid; place-items: center; padding: 24px 0; }
+.stage { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; gap: 32px; padding: 24px 16px 48px; }
 .device {
   position: relative;
+  flex: none;
   width: var(--device-w);
   height: var(--device-h);
   background: #fff;
@@ -44,7 +45,21 @@ button, input { font: inherit; color: inherit; }
   .device { width: 100vw; height: 100dvh; border: 0; }
   .status-bar { height: env(safe-area-inset-top, 0px); }
   .home-indicator { height: env(safe-area-inset-bottom, 0px); }
+  .flow { display: none; }
 }
+
+/* 사용자 플로우 패널 (목업 아래, 앱 밖) */
+.flow { width: 100%; max-width: 960px; background: #fff; border: 1px solid var(--line); padding: 24px; display: flex; flex-direction: column; gap: 20px; }
+.flow-head h2 { font-size: 18px; }
+.flow-head p { margin-top: 4px; font-size: 14px; color: var(--muted); }
+.flow-row h3 { margin: 0 0 8px; font-size: 14px; color: var(--muted); font-weight: 600; }
+.flow-nodes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.flow-arrow { color: var(--muted); }
+.flow-node { min-height: 48px; padding: 0 16px; border: 1px solid var(--line); background: #fff; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.flow-node:hover { border-color: #000; }
+.flow-node[aria-current='step'] { border: 2px solid #000; font-weight: 700; }
+.flow-node[aria-current='step']::after { content: '현재'; font-size: 11px; font-weight: 400; border: 1px solid #000; padding: 0 4px; }
+.flow-pending { font-size: 11px; color: var(--muted); border: 1px dashed var(--line); padding: 0 4px; }
 
 /* 공통 화면 */
 .screen { flex: 1; display: flex; flex-direction: column; }

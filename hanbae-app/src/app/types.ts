@@ -70,5 +70,9 @@ export interface AppState {
   crew: CrewMember[]
   reports: Report[]
   lastSubmission: Submission | null
+  /** 최초 등록 진행 단계 (0: 어선 정보, 1: 승선원 등록, 2: 확인) */
+  regStep: number
+  /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용 */
+  demo: { key: number; prefill: boolean }
   toast: Toast | null
 }

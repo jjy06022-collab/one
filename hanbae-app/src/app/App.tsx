@@ -11,6 +11,7 @@ import HomeScreen from '../screens/HomeScreen'
 import InitialRegistrationScreen from '../screens/InitialRegistrationScreen'
 import CompleteScreen from '../screens/CompleteScreen'
 import PlaceholderScreen from '../screens/PlaceholderScreen'
+import FlowPanel from '../demo/FlowPanel'
 
 export default function App() {
   const store = useAppStore()
@@ -20,7 +21,7 @@ export default function App() {
   // 화면 이동 시 항상 맨 위로
   useEffect(() => {
     scrollRef.current?.scrollTo(0, 0)
-  }, [state.screen])
+  }, [state.screen, state.demo.key])
 
   const showNav = TAB_SCREENS.includes(state.screen)
 
@@ -35,7 +36,7 @@ export default function App() {
       case 'home':
         return <HomeScreen store={store} />
       case 'initialRegistration':
-        return <InitialRegistrationScreen store={store} />
+        return <InitialRegistrationScreen key={state.demo.key} store={store} />
       case 'complete':
         return <CompleteScreen store={store} />
       case 'crewChange':
@@ -60,6 +61,7 @@ export default function App() {
         <div className="home-indicator" aria-hidden="true" />
         {state.toast && <Toast key={state.toast.id} toast={state.toast} />}
       </div>
+      <FlowPanel screen={state.screen} regStep={state.regStep} onJump={store.jumpTo} />
     </div>
   )
 }

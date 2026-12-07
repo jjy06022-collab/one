@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+// 단계(step)는 store에서 관리 — 사용자 플로우 패널이 현재 단계를 알 수 있도록
 import Button from '../components/Button'
 import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
@@ -39,25 +40,29 @@ function validateCrew(c: CrewInput): CrewErrors {
 }
 
 export default function InitialRegistrationScreen({ store }: { store: AppStore }) {
-  const { state, navigate, showToast, submitInitialRegistration } = store
-  const [step, setStep] = useState(0)
+  const { state, navigate, showToast, submitInitialRegistration, setRegStep } = store
+  const step = state.regStep
+  // 플로우 패널에서 2·3단계로 바로 온 경우 예시 데이터로 채움
+  const prefill = state.demo.prefill
 
   // 1단계: 어선 정보 (현재 등록된 어선 정보로 미리 채움, 톤수는 새로 입력)
   const [vessel, setVessel] = useState<VesselForm>({
     number: state.vessel.number,
     name: state.vessel.name,
-    tonnage: '',
+    tonnage: prefill ? '9.77' : '',
     port: state.vessel.port,
   })
   const [vesselErrors, setVesselErrors] = useState<VesselErrors>({})
 
   // 2단계: 승선원
-  const [crew, setCrew] = useState<CrewInput[]>([])
+  const [crew, setCrew] = useState<CrewInput[]>(() =>
+    prefill ? state.crew.map(({ name, role, nationality }) => ({ name, role, nationality })) : [],
+  )
   const [draft, setDraft] = useState<CrewInput>(EMPTY_CREW)
   const [crewErrors, setCrewErrors] = useState<CrewErrors>({})
 
   function goTo(next: number) {
-    setStep(next)
+    setRegStep(next)
     document.querySelector('.viewport')?.scrollTo(0, 0)
   }
 

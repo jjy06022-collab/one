@@ -6,6 +6,8 @@ type Action =
   | { type: 'navigate'; screen: ScreenId }
   | { type: 'login'; captain: Captain }
   | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; date: Date }
+  | { type: 'setRegStep'; step: number }
+  | { type: 'jump'; screen: ScreenId; regStep: number }
   | { type: 'showToast'; toast: Toast }
   | { type: 'hideToast'; id: number }
 
@@ -16,8 +18,19 @@ const initialState: AppState = {
   crew: INITIAL_CREW,
   reports: INITIAL_REPORTS,
   lastSubmission: null,
+  regStep: 0,
+  demo: { key: 0, prefill: false },
   toast: null,
 }
+
+/** 플로우 패널에서 완료 화면으로 바로 갈 때 보여줄 예시 접수 */
+const SAMPLE_SUBMISSION = {
+  type: 'initial',
+  receiptNo: 'HB-20261207-0002',
+  vesselName: INITIAL_VESSEL.name,
+  crewCount: INITIAL_CREW.length,
+  status: '접수 완료',
+} as const
 
 const pad = (n: number) => String(n).padStart(2, '0')
 const formatDate = (d: Date) => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`
@@ -28,7 +41,24 @@ const receiptNo = (d: Date, seq: number) =>
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
     case 'navigate':
-      return { ...state, screen: action.screen }
+      return {
+        ...state,
+        screen: action.screen,
+        regStep: action.screen === 'initialRegistration' ? 0 : state.regStep,
+        demo: { ...state.demo, prefill: false },
+      }
+    case 'setRegStep':
+      return { ...state, regStep: action.step }
+    case 'jump':
+      return {
+        ...state,
+        screen: action.screen,
+        regStep: action.regStep,
+        // 등록 2·3단계로 바로 갈 때는 예시 데이터를 채워 빈 화면을 막음
+        demo: { key: state.demo.key + 1, prefill: action.screen === 'initialRegistration' && action.regStep > 0 },
+        lastSubmission: action.screen === 'complete' ? (state.lastSubmission ?? SAMPLE_SUBMISSION) : state.lastSubmission,
+        toast: null,
+      }
     case 'login':
       return { ...state, captain: action.captain, screen: 'home' }
     case 'submitInitialRegistration': {
@@ -74,6 +104,11 @@ export function useAppStore() {
       dispatch({ type: 'submitInitialRegistration', vessel, crew, date: new Date() }),
     [],
   )
+  const setRegStep = useCallback((step: number) => dispatch({ type: 'setRegStep', step }), [])
+  const jumpTo = useCallback(
+    (screen: ScreenId, regStep = 0) => dispatch({ type: 'jump', screen, regStep }),
+    [],
+  )
   const showToast = useCallback((message: string, tone: Toast['tone'] = 'success') => {
     dispatch({ type: 'showToast', toast: { id: ++toastSeq, message, tone } })
   }, [])
@@ -86,7 +121,7 @@ export function useAppStore() {
     return () => window.clearTimeout(timer)
   }, [state.toast])
 
-  return { state, navigate, login, submitInitialRegistration, showToast }
+  return { state, navigate, login, submitInitialRegistration, setRegStep, jumpTo, showToast }
 }
 
 export type AppStore = ReturnType<typeof useAppStore>
