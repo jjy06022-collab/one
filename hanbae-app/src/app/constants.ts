@@ -63,6 +63,17 @@ export const INITIAL_NOTICES: Notice[] = [
   },
 ]
 
+/** 선장 면허 종류 — 「선박직원법」 해기사 면허 중 항해 계열 + 소형선박조종사 */
+export const LICENSE_TYPES = [
+  '소형선박조종사',
+  '6급 항해사',
+  '5급 항해사',
+  '4급 항해사',
+  '3급 항해사',
+  '2급 항해사',
+  '1급 항해사',
+] as const
+
 export const CREW_ROLES = ['선장', '기관장', '갑판장', '갑판원', '기관원', '조리원'] as const
 
 export const NATIONALITIES = ['한국', '베트남', '인도네시아', '필리핀', '미얀마', '스리랑카', '중국', '기타'] as const

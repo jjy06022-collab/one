@@ -3,11 +3,14 @@ import Button from '../components/Button'
 import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
 import Icon from '../components/Icon'
+import { LICENSE_TYPES } from '../app/constants'
 import { digitsOnly, formatPhone, isValidPersonId } from '../app/utils'
 import type { AppStore } from '../app/store'
 
 /**
- * 선장 계정 만들기 — ① 휴대폰 본인 확인 → ② 비밀번호 · 약관
+ * 선장 계정 만들기 — ① 휴대폰 본인 확인 → ② 선장 자격(면허·어선) → ③ 비밀번호 · 약관
+ * 자격 확인: 면허 종류·번호·면허증 사진과 승선할 어선을 받음. 해기사 면허 자료와의 실제 대조는
+ * 서버 연동 후 처리하고, 지금은 형식과 첨부만 확인함. 사진은 기기 안에서 미리보기만 함.
  * 본인 확인은 실제 서비스(PASS·통신사 본인확인기관) 연동 전이라 앱 안에서 인증번호를 만들어
  * 토스트로 보여 줌. 서버를 붙이면 sendCode / 확인 부분만 API 호출로 바꾸면 됨.
  */
@@ -21,11 +24,22 @@ interface Form {
   carrier: string
   phone: string
   code: string
+  licenseType: string
+  licenseNo: string
+  vesselNumber: string
+  vesselName: string
   password: string
   passwordConfirm: string
   agreed: boolean
 }
-type Errors = Partial<Record<keyof Form, string>>
+type Errors = Partial<Record<keyof Form | 'photo', string>>
+
+/** 면허증 사진 — 미리보기용 주소 */
+interface Photo {
+  url: string
+  name: string
+}
+const MAX_PHOTO_MB = 10
 
 const EMPTY: Form = {
   name: '',
@@ -33,6 +47,10 @@ const EMPTY: Form = {
   carrier: '',
   phone: '',
   code: '',
+  licenseType: '',
+  licenseNo: '',
+  vesselNumber: '',
+  vesselName: '',
   password: '',
   passwordConfirm: '',
   agreed: false,
@@ -54,8 +72,13 @@ function validateIdentity(f: Form): Errors {
   return e
 }
 
-function validateAccount(f: Form): Errors {
+function validateAccount(f: Form, photo: Photo | null): Errors {
   const e: Errors = {}
+  if (!f.licenseType) e.licenseType = '면허 종류를 선택해 주세요.'
+  if (f.licenseNo.trim().length < 4) e.licenseNo = '면허번호를 확인해 주세요.'
+  if (!photo) e.photo = '면허증 사진을 첨부해 주세요.'
+  if (!f.vesselNumber.trim()) e.vesselNumber = '어선번호를 입력해 주세요.'
+  if (!f.vesselName.trim()) e.vesselName = '선명을 입력해 주세요.'
   if (f.password.length < 8) e.password = '비밀번호를 8자리 이상 입력해 주세요.'
   else if (f.password !== f.passwordConfirm) e.passwordConfirm = '비밀번호가 일치하지 않아요.'
   if (!f.agreed) e.agreed = '필수 약관에 동의해 주세요.'
@@ -72,6 +95,20 @@ export default function SignupScreen({ store }: { store: AppStore }) {
   /** 보낸 인증번호와 남은 시간 — null이면 아직 안 보냄 */
   const [sent, setSent] = useState<{ code: string; left: number } | null>(null)
   const [verified, setVerified] = useState(false)
+  const [photo, setPhoto] = useState<Photo | null>(null)
+
+  // 사진을 바꾸거나 화면을 떠나면 미리보기 주소 해제
+  useEffect(() => () => {
+    if (photo) URL.revokeObjectURL(photo.url)
+  }, [photo])
+
+  function pickPhoto(file: File | undefined) {
+    if (!file) return
+    if (!file.type.startsWith('image/')) return showToast('사진 파일만 첨부할 수 있어요.', 'error')
+    if (file.size > MAX_PHOTO_MB * 1024 * 1024) return showToast(`${MAX_PHOTO_MB}MB 이하 사진을 첨부해 주세요.`, 'error')
+    setPhoto({ url: URL.createObjectURL(file), name: file.name })
+    if (errors.photo) setErrors((prev) => ({ ...prev, photo: undefined }))
+  }
 
   // 인증번호 남은 시간 1초씩 줄이기
   const counting = sent !== null && sent.left > 0 && !verified
@@ -124,11 +161,20 @@ export default function SignupScreen({ store }: { store: AppStore }) {
   function handleSubmit(e: FormEvent) {
     e.preventDefault()
     if (!verified) return showToast('휴대폰 본인 확인을 먼저 해 주세요.', 'error')
-    const next = validateAccount(form)
+    const next = validateAccount(form, photo)
     setErrors(next)
     const first = firstError(next)
     if (first) return showToast(first, 'error')
-    login({ name: form.name.trim(), phone: form.phone })
+    login(
+      {
+        name: form.name.trim(),
+        phone: form.phone,
+        // 앞 7자리만 저장 — 최초 등록 때 뒷자리만 이어서 입력
+        idNumber: form.idFront,
+        license: { type: form.licenseType, number: form.licenseNo.trim(), photoAttached: true },
+      },
+      { number: form.vesselNumber.trim(), name: form.vesselName.trim() },
+    )
     showToast('선장 계정이 만들어졌어요.')
   }
 
@@ -213,6 +259,75 @@ export default function SignupScreen({ store }: { store: AppStore }) {
 
           {verified && (
             <>
+              <div>
+                <h2 className="section-title">선장 자격을 확인해 주세요</h2>
+                <p className="muted">면허증에 적힌 이름이 본인 확인한 이름({form.name.trim()})과 같아야 해요.</p>
+              </div>
+              <SelectField
+                label="면허 종류"
+                options={LICENSE_TYPES}
+                placeholder="면허 종류 선택"
+                value={form.licenseType}
+                error={errors.licenseType}
+                onChange={(e) => set('licenseType', e.target.value)}
+              />
+              <Field
+                label="면허번호"
+                autoComplete="off"
+                placeholder="면허증에 적힌 번호"
+                value={form.licenseNo}
+                error={errors.licenseNo}
+                onChange={(e) => set('licenseNo', e.target.value)}
+              />
+              <div className="field">
+                <span className="field-label">면허증 사진</span>
+                <label className={`photo-pick${photo ? ' has-photo' : ''}${errors.photo ? ' is-error' : ''}`}>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    className="sr-only"
+                    onChange={(e) => {
+                      pickPhoto(e.target.files?.[0])
+                      e.target.value = ''
+                    }}
+                  />
+                  {photo ? (
+                    <>
+                      <img src={photo.url} alt="첨부한 면허증 사진" />
+                      <span>다른 사진으로 바꾸기</span>
+                    </>
+                  ) : (
+                    <>
+                      <Icon name="plus" size={24} />
+                      <span>면허증 앞면 찍기 · 사진 고르기</span>
+                    </>
+                  )}
+                </label>
+                {errors.photo && (
+                  <p className="field-error" role="alert">
+                    {errors.photo}
+                  </p>
+                )}
+              </div>
+              <Field
+                label="어선번호"
+                autoComplete="off"
+                placeholder="선장으로 타는 어선 · 예: JJB-2024-001"
+                value={form.vesselNumber}
+                error={errors.vesselNumber}
+                onChange={(e) => set('vesselNumber', e.target.value)}
+              />
+              <Field
+                label="선명"
+                autoComplete="off"
+                placeholder="예: 제주 ○○호"
+                value={form.vesselName}
+                error={errors.vesselName}
+                onChange={(e) => set('vesselName', e.target.value)}
+              />
+
+              <h2 className="section-title">비밀번호를 정해 주세요</h2>
               <Field
                 label="비밀번호"
                 type="password"

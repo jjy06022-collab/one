@@ -26,9 +26,19 @@ export type TabId = 'home' | 'crew' | 'history' | 'notifications'
 export interface Captain {
   name: string
   phone: string
-  /** 주민등록번호 680412-1234567 */
+  /** 주민등록번호 680412-1234567 (가입 직후에는 본인 확인 때 받은 앞 7자리만) */
   idNumber?: string
   address?: string
+  /** 선장 자격 — 가입 때 입력한 해기사 면허 */
+  license?: CaptainLicense
+}
+
+/** 해기사(소형선박조종사 포함) 면허 — 면허증 사진은 서버 연동 전이라 기기 밖으로 보내지 않음 */
+export interface CaptainLicense {
+  type: string
+  number: string
+  /** 면허증 사진 첨부 여부 (실제 면허 자료 대조는 서버 연동 후) */
+  photoAttached: boolean
 }
 
 /** 어선 소유자 — 개인이면 주민등록번호, 법인이면 법인 명칭·법인등록번호 */

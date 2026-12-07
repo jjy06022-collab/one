@@ -148,6 +148,13 @@ button { -webkit-tap-highlight-color: transparent; }
 /* 본인 확인 완료 표시 · 확인이 끝나 잠긴 입력칸 */
 .verified { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; border-radius: var(--r-input); background: var(--green-soft); color: var(--green); font-size: calc(16px * var(--text-scale)); font-weight: 700; }
 .field input[readonly], .field select:disabled { color: var(--text-2); background-color: var(--fill); cursor: default; opacity: 1; }
+/* 면허증 사진 첨부 */
+.field-label { font-size: calc(14px * var(--text-scale)); font-weight: 600; color: var(--text-3); }
+.photo-pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 140px; padding: 16px; border-radius: var(--r-input); border: 2px dashed #d1d6db; background: var(--fill); color: var(--text-3); font-size: calc(15px * var(--text-scale)); font-weight: 600; cursor: pointer; text-align: center; }
+.photo-pick:focus-within { border-color: var(--blue); color: var(--blue); }
+.photo-pick.has-photo { border-style: solid; color: var(--blue); }
+.photo-pick.is-error { border-color: var(--red); background: var(--red-soft); }
+.photo-pick img { width: 100%; max-height: 200px; object-fit: contain; border-radius: 8px; }
 .card .field input:not([type='checkbox']), .card .field select { background-color: #fff; }
 .device-gray .card .field input:not([type='checkbox']), .device-gray .card .field select { background-color: var(--fill); }
 

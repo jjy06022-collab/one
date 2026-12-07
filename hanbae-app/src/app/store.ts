@@ -14,7 +14,7 @@ import type {
 
 type Action =
   | { type: 'navigate'; screen: ScreenId }
-  | { type: 'login'; captain: Captain }
+  | { type: 'login'; captain: Captain; vessel?: Pick<Vessel, 'name' | 'number'> }
   | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; reporter: Captain; date: Date }
   | { type: 'submitCrewChange'; change: CrewChange; date: Date }
   | { type: 'setRegStep'; step: number }
@@ -131,7 +131,13 @@ function reducer(state: AppState, action: Action): AppState {
     case 'setSkyPreview':
       return { ...state, demo: { ...state.demo, sky: action.sky } }
     case 'login':
-      return { ...state, captain: action.captain, screen: 'home' }
+      // 가입 때 적은 어선은 신고 화면에 미리 채우도록 반영
+      return {
+        ...state,
+        captain: action.captain,
+        vessel: action.vessel ? { ...state.vessel, ...action.vessel } : state.vessel,
+        screen: 'home',
+      }
     case 'submitInitialRegistration':
       return {
         ...addReport(state, 'initial', `승선원 ${action.crew.length}명 최초 등록`, action.date, {
@@ -168,7 +174,10 @@ export function useAppStore() {
   const [state, dispatch] = useReducer(reducer, initialState)
 
   const navigate = useCallback((screen: ScreenId) => dispatch({ type: 'navigate', screen }), [])
-  const login = useCallback((captain: Captain) => dispatch({ type: 'login', captain }), [])
+  const login = useCallback(
+    (captain: Captain, vessel?: Pick<Vessel, 'name' | 'number'>) => dispatch({ type: 'login', captain, vessel }),
+    [],
+  )
   const submitInitialRegistration = useCallback(
     (vessel: Vessel, crew: CrewInput[], reporter: Captain) =>
       dispatch({ type: 'submitInitialRegistration', vessel, crew, reporter, date: new Date() }),
