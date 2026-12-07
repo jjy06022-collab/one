@@ -2,6 +2,7 @@ import Header from '../components/Header'
 import Icon from '../components/Icon'
 import { REPORT_TYPE_LABEL } from '../app/constants'
 import type { AppStore } from '../app/store'
+import { STATUS_TONE } from '../app/constants'
 
 /** 신고 이력 — 최신순, 접수번호와 처리 상태 */
 export default function HistoryScreen({ store }: { store: AppStore }) {
@@ -26,9 +27,11 @@ export default function HistoryScreen({ store }: { store: AppStore }) {
                   <span>
                     {REPORT_TYPE_LABEL[r.type]} · {r.date}
                   </span>
-                  <span className="receipt">접수번호 {r.receiptNo}</span>
+                  <span className="receipt">
+                    {r.status === '전송 대기' ? '전파가 잡히면 자동으로 보내요' : `접수번호 ${r.receiptNo}`}
+                  </span>
                 </span>
-                <span className={`status-badge${r.status === '처리 완료' ? ' is-done' : ''}`}>
+                <span className={`status-badge${STATUS_TONE[r.status]}`}>
                   {r.status}
                 </span>
               </li>

@@ -1,6 +1,6 @@
 import Icon from '../components/Icon'
 import SkyBackground from '../components/SkyBackground'
-import { REPORT_TYPE_LABEL } from '../app/constants'
+import { REPORT_TYPE_LABEL, STATUS_TONE } from '../app/constants'
 import type { AppStore } from '../app/store'
 import { SKY_PHASE_LABEL, formatClock, type SkyPhase, type SunTimes } from '../app/sky'
 
@@ -27,7 +27,7 @@ const GREETING: Record<SkyPhase, string> = {
  * 맨 위 하늘 카드(시간대별 하늘 + 승선 현황) → 긴급신고 → 신고하기 → 최근 신고
  */
 export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEmergency }: Props) {
-  const { state, navigate } = store
+  const { state, navigate, online, waitingCount } = store
   const { vessel, crew, reports, captain } = state
   const aboardCount = crew.filter((m) => m.aboard).length
   const recent = reports[0]
@@ -94,6 +94,23 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
           <span className="emergency-number">122</span>
         </button>
 
+        {/* 전파가 없거나 보관한 신고가 있을 때만 — 신고는 그대로 쓸 수 있다는 안내 */}
+        {(!online || waitingCount > 0) && (
+          <section className="signal-card" aria-live="polite">
+            <span className="signal-icon">
+              <Icon name={online ? 'wait' : 'nosignal'} size={20} />
+            </span>
+            <span className="signal-text">
+              <strong>
+                {waitingCount > 0 ? `보낼 신고 ${waitingCount}건 보관 중` : '지금은 전파가 없어요'}
+              </strong>
+              <span>
+                {online ? '전파가 잡혀서 보내는 중이에요…' : '신고는 그대로 하세요. 전파가 잡히면 자동으로 보내요.'}
+              </span>
+            </span>
+          </section>
+        )}
+
         {/* 핵심 기능 두 가지 — 같은 형태·같은 크기 */}
         <section className="card" aria-labelledby="actions-title">
           <h2 id="actions-title" className="card-title">
@@ -145,7 +162,7 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
                   {REPORT_TYPE_LABEL[recent.type]} · {recent.date}
                 </span>
               </span>
-              <span className={`status-badge${recent.status === '처리 완료' ? ' is-done' : ''}`}>
+              <span className={`status-badge${STATUS_TONE[recent.status]}`}>
                 {recent.status}
               </span>
             </div>

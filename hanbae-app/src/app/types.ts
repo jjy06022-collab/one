@@ -99,8 +99,12 @@ export interface Report {
   type: ReportType
   date: string
   summary: string
-  status: '접수 완료' | '처리 중' | '처리 완료'
+  /** 전송 대기: 전파가 없어 휴대폰에 보관 중 — 전파가 잡히면 자동으로 보내고 접수번호를 받음 */
+  status: '전송 대기' | '접수 완료' | '처리 중' | '처리 완료'
+  /** 전송 대기 중에는 빈 문자열 */
   receiptNo: string
+  /** 보관한 시각 (ms) — 전송 때 얼마나 늦게 들어갔는지 계산 (통신 불가 구간 데이터) */
+  queuedAt?: number
 }
 
 /**
@@ -138,6 +142,9 @@ export interface Toast {
   tone: 'success' | 'error'
 }
 
+/** 통신 상태 미리보기 — auto: 기기의 실제 연결 상태, off: 먼바다처럼 전파 없음 */
+export type SignalPreview = 'auto' | 'off'
+
 export interface AppState {
   screen: ScreenId
   captain: Captain | null
@@ -149,6 +156,6 @@ export interface AppState {
   /** 신고 진행 단계 — 최초 등록(0: 선장·소유자, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
   regStep: number
   /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */
-  demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto' }
+  demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto'; signal: SignalPreview }
   toast: Toast | null
 }

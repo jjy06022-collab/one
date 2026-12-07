@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import Button from '../components/Button'
+import OfflineNote from '../components/OfflineNote'
 import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
 import Stepper from '../components/Stepper'
@@ -266,8 +267,11 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
               </section>
             )}
 
+            {!store.online && <OfflineNote />}
             <div className="stack-sm">
-              <Button onClick={() => submitCrewChange(change)}>변동 신고 제출</Button>
+              <Button onClick={() => submitCrewChange(change)}>
+                {store.online ? '변동 신고 제출' : '휴대폰에 보관하기'}
+              </Button>
               <Button variant="secondary" onClick={() => goTo(0)}>
                 변동 내용 수정하기
               </Button>

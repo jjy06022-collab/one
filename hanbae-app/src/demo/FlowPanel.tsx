@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { ScreenId } from '../app/types'
+import type { ScreenId, SignalPreview } from '../app/types'
 import { SKY_PHASE_LABEL, type SkyPhase } from '../app/sky'
 
 interface FlowNode {
@@ -78,12 +78,26 @@ interface Props {
   sky: SkyPhase | 'auto'
   autoPhase: SkyPhase
   onSkyChange: (sky: SkyPhase | 'auto') => void
+  /** 통신 상태 미리보기 */
+  signal: SignalPreview
+  deviceOnline: boolean
+  onSignalChange: (signal: SignalPreview) => void
 }
 
 const SKY_OPTIONS: SkyPhase[] = ['dawn', 'day', 'sunset', 'night']
 
 /** 목업 아래 사용자 플로우 — 노드를 누르면 해당 화면으로 바로 이동 */
-export default function FlowPanel({ screen, regStep, onJump, sky, autoPhase, onSkyChange }: Props) {
+export default function FlowPanel({
+  screen,
+  regStep,
+  onJump,
+  sky,
+  autoPhase,
+  onSkyChange,
+  signal,
+  deviceOnline,
+  onSignalChange,
+}: Props) {
   const isActive = (n: FlowNode) => n.screen === screen && (n.step === undefined || n.step === regStep)
 
   return (
@@ -117,6 +131,29 @@ export default function FlowPanel({ screen, regStep, onJump, sky, autoPhase, onS
               {SKY_PHASE_LABEL[p]}
             </button>
           ))}
+        </div>
+      </div>
+      <div className="flow-row">
+        <h3 id="signal-preview-title">통신 상태 미리보기 (먼바다 오프라인 보관)</h3>
+        <div className="flow-nodes" role="radiogroup" aria-labelledby="signal-preview-title">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={signal === 'auto'}
+            className="flow-node"
+            onClick={() => onSignalChange('auto')}
+          >
+            실제 연결 <span className="flow-pending">{deviceOnline ? '연결됨' : '끊김'}</span>
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={signal === 'off'}
+            className="flow-node"
+            onClick={() => onSignalChange('off')}
+          >
+            전파 없음 (먼바다)
+          </button>
         </div>
       </div>
       {FLOWS.map((row) => (

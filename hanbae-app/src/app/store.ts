@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer } from 'react'
+import { useCallback, useEffect, useReducer, useSyncExternalStore } from 'react'
 import { INITIAL_CREW, INITIAL_NOTICES, INITIAL_REPORTS, INITIAL_VESSEL, REPORT_TITLE } from './constants'
 import type {
   AppState,
@@ -8,6 +8,7 @@ import type {
   CrewMember,
   Report,
   ScreenId,
+  SignalPreview,
   Toast,
   Vessel,
 } from './types'
@@ -15,8 +16,10 @@ import type {
 type Action =
   | { type: 'navigate'; screen: ScreenId }
   | { type: 'login'; captain: Captain; vessel?: Pick<Vessel, 'name' | 'number'> }
-  | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; reporter: Captain; date: Date }
-  | { type: 'submitCrewChange'; change: CrewChange; date: Date }
+  | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; reporter: Captain; date: Date; online: boolean }
+  | { type: 'submitCrewChange'; change: CrewChange; date: Date; online: boolean }
+  | { type: 'sendOutbox'; date: Date }
+  | { type: 'setSignalPreview'; signal: SignalPreview }
   | { type: 'setRegStep'; step: number }
   | { type: 'jump'; screen: ScreenId; regStep: number }
   | { type: 'setSkyPreview'; sky: AppState['demo']['sky'] }
@@ -33,7 +36,7 @@ const initialState: AppState = {
   notices: INITIAL_NOTICES,
   lastSubmission: null,
   regStep: 0,
-  demo: { key: 0, prefill: false, sky: 'auto' },
+  demo: { key: 0, prefill: false, sky: 'auto', signal: 'auto' },
   toast: null,
 }
 
@@ -69,39 +72,69 @@ export function describeChange(change: CrewChange) {
   return parts.join(' · ')
 }
 
-/** 신고 제출 공통 처리 — 이력·알림·완료 화면 정보 */
+const sentCount = (reports: Report[]) => reports.filter((r) => r.status !== '전송 대기').length
+
+/** 접수 알림 — 보관했다가 늦게 보낸 신고는 얼마나 늦었는지도 적음 */
+function receiptNotice(state: AppState, r: Report, date: Date, offset = 0) {
+  const lateMin = r.queuedAt ? Math.round((date.getTime() - r.queuedAt) / 60000) : 0
+  return {
+    id: `n${state.notices.length + 1 + offset}`,
+    title: `${REPORT_TITLE[r.type]} 접수됐어요`,
+    body: `접수번호 ${r.receiptNo} · ${r.summary}${r.queuedAt ? ` · 휴대폰에 보관했다가 ${lateMin < 1 ? '바로' : `${lateMin}분 뒤`} 전송` : ''}`,
+    date: formatDate(date),
+    read: false,
+  }
+}
+
+/**
+ * 신고 제출 공통 처리 — 이력·알림·완료 화면 정보
+ * 전파가 없으면(online=false) 명부는 앱에 바로 반영하고, 신고는 '전송 대기'로 보관 → 전파가 잡히면 sendOutbox
+ */
 function addReport(
   state: AppState,
   type: Report['type'],
   summary: string,
   date: Date,
   next: Pick<AppState, 'vessel' | 'crew'>,
+  online: boolean,
 ): AppState {
-  const seq = state.reports.length + 1
-  const no = receiptNo(date, seq)
-  const report: Report = { id: `r${seq}`, type, date: formatDate(date), summary, status: '접수 완료', receiptNo: no }
+  const id = `r${state.reports.length + 1}`
+  const report: Report = online
+    ? { id, type, date: formatDate(date), summary, status: '접수 완료', receiptNo: receiptNo(date, sentCount(state.reports) + 1) }
+    : { id, type, date: formatDate(date), summary, status: '전송 대기', receiptNo: '', queuedAt: date.getTime() }
   return {
     ...state,
     ...next,
     reports: [report, ...state.reports],
-    notices: [
-      {
-        id: `n${state.notices.length + 1}`,
-        title: `${REPORT_TITLE[type]} 접수됐어요`,
-        body: `접수번호 ${no} · ${summary}`,
-        date: report.date,
-        read: false,
-      },
-      ...state.notices,
-    ],
+    notices: online ? [receiptNotice(state, report, date), ...state.notices] : state.notices,
     lastSubmission: {
       type,
-      receiptNo: no,
+      receiptNo: report.receiptNo,
       vesselName: next.vessel.name,
       crewCount: next.crew.filter((m) => m.aboard).length,
       status: report.status,
     },
     screen: 'complete',
+  }
+}
+
+/** 보관한 신고를 오래된 것부터 보내고 접수번호를 받음 */
+function sendOutbox(state: AppState, date: Date): AppState {
+  const waiting = state.reports.filter((r) => r.status === '전송 대기').reverse()
+  if (!waiting.length) return state
+  let seq = sentCount(state.reports)
+  const sent = new Map(
+    waiting.map((r) => [r.id, { ...r, status: '접수 완료' as const, receiptNo: receiptNo(date, ++seq) }]),
+  )
+  const notices = [...sent.values()].map((r, i) => receiptNotice(state, r, date, i)).reverse()
+  const last = state.lastSubmission
+  const lastSent = last?.status === '전송 대기' ? [...sent.values()].find((r) => r.type === last.type) : undefined
+  return {
+    ...state,
+    reports: state.reports.map((r) => sent.get(r.id) ?? r),
+    notices: [...notices, ...state.notices],
+    // 완료 화면을 보고 있으면 접수번호가 바로 채워지도록
+    lastSubmission: last && lastSent ? { ...last, status: '접수 완료', receiptNo: lastSent.receiptNo } : last,
   }
 }
 
@@ -142,10 +175,14 @@ function reducer(state: AppState, action: Action): AppState {
       }
     case 'submitInitialRegistration':
       return {
-        ...addReport(state, 'initial', `승선원 ${action.crew.length}명 최초 등록`, action.date, {
-          vessel: action.vessel,
-          crew: newCrew(action.crew),
-        }),
+        ...addReport(
+          state,
+          'initial',
+          `승선원 ${action.crew.length}명 최초 등록`,
+          action.date,
+          { vessel: action.vessel, crew: newCrew(action.crew) },
+          action.online,
+        ),
         // 선장 정보는 다음 신고 때 미리 채우도록 저장
         captain: { ...state.captain, ...action.reporter },
       }
@@ -162,8 +199,12 @@ function reducer(state: AppState, action: Action): AppState {
         ...(fishery && { fishery }),
         ...(avgFishingDays && { avgFishingDays }),
       }
-      return addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew })
+      return addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew }, action.online)
     }
+    case 'sendOutbox':
+      return sendOutbox(state, action.date)
+    case 'setSignalPreview':
+      return { ...state, demo: { ...state.demo, signal: action.signal } }
     case 'readAllNotices':
       return state.notices.some((n) => !n.read)
         ? { ...state, notices: state.notices.map((n) => ({ ...n, read: true })) }
@@ -177,8 +218,23 @@ function reducer(state: AppState, action: Action): AppState {
 
 let toastSeq = 0
 
+/** 기기의 실제 연결 상태 (navigator.onLine) */
+function subscribeOnline(cb: () => void) {
+  window.addEventListener('online', cb)
+  window.addEventListener('offline', cb)
+  return () => {
+    window.removeEventListener('online', cb)
+    window.removeEventListener('offline', cb)
+  }
+}
+const getOnline = () => navigator.onLine
+
 export function useAppStore() {
   const [state, dispatch] = useReducer(reducer, initialState)
+  const deviceOnline = useSyncExternalStore(subscribeOnline, getOnline)
+  /** 지금 신고를 보낼 수 있는지 — 미리보기에서 '전파 없음'을 고르면 끊긴 것으로 봄 */
+  const online = deviceOnline && state.demo.signal !== 'off'
+  const waitingCount = state.reports.filter((r) => r.status === '전송 대기').length
 
   const navigate = useCallback((screen: ScreenId) => dispatch({ type: 'navigate', screen }), [])
   const login = useCallback(
@@ -187,12 +243,12 @@ export function useAppStore() {
   )
   const submitInitialRegistration = useCallback(
     (vessel: Vessel, crew: CrewInput[], reporter: Captain) =>
-      dispatch({ type: 'submitInitialRegistration', vessel, crew, reporter, date: new Date() }),
-    [],
+      dispatch({ type: 'submitInitialRegistration', vessel, crew, reporter, date: new Date(), online }),
+    [online],
   )
   const submitCrewChange = useCallback(
-    (change: CrewChange) => dispatch({ type: 'submitCrewChange', change, date: new Date() }),
-    [],
+    (change: CrewChange) => dispatch({ type: 'submitCrewChange', change, date: new Date(), online }),
+    [online],
   )
   const setRegStep = useCallback((step: number) => dispatch({ type: 'setRegStep', step }), [])
   const jumpTo = useCallback(
@@ -204,9 +260,26 @@ export function useAppStore() {
     [],
   )
   const readAllNotices = useCallback(() => dispatch({ type: 'readAllNotices' }), [])
+  const setSignalPreview = useCallback(
+    (signal: SignalPreview) => dispatch({ type: 'setSignalPreview', signal }),
+    [],
+  )
   const showToast = useCallback((message: string, tone: Toast['tone'] = 'success') => {
     dispatch({ type: 'showToast', toast: { id: ++toastSeq, message, tone } })
   }, [])
+
+  // 전파가 다시 잡히면 보관한 신고를 자동 전송 (보내는 느낌이 나도록 잠깐 뒤에)
+  useEffect(() => {
+    if (!online || waitingCount === 0) return
+    const timer = window.setTimeout(() => {
+      dispatch({ type: 'sendOutbox', date: new Date() })
+      dispatch({
+        type: 'showToast',
+        toast: { id: ++toastSeq, message: `전파가 잡혀서 보관한 신고 ${waitingCount}건을 보냈어요.`, tone: 'success' },
+      })
+    }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [online, waitingCount])
 
   // 토스트 자동 닫힘
   useEffect(() => {
@@ -218,6 +291,9 @@ export function useAppStore() {
 
   return {
     state,
+    online,
+    deviceOnline,
+    waitingCount,
     navigate,
     login,
     submitInitialRegistration,
@@ -226,6 +302,7 @@ export function useAppStore() {
     jumpTo,
     setSkyPreview,
     readAllNotices,
+    setSignalPreview,
     showToast,
   }
 }
