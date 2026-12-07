@@ -2,17 +2,32 @@ import Button from '../components/Button'
 import Icon from '../components/Icon'
 import { APP_ICON, REPORT_TYPE_LABEL } from '../app/constants'
 import type { AppStore } from '../app/store'
+import { SKY_PHASE_LABEL, formatClock, type SkyPhase, type SunTimes } from '../app/sky'
 
-export default function HomeScreen({ store }: { store: AppStore }) {
+interface Props {
+  store: AppStore
+  skyPhase: SkyPhase
+  sunTimes: SunTimes
+}
+
+export default function HomeScreen({ store, skyPhase, sunTimes }: Props) {
   const { state, navigate } = store
   const { vessel, crew, reports, captain } = state
   const aboardCount = crew.filter((m) => m.aboard).length
   const recent = reports[0]
+  const skyIcon = ({ dawn: 'sunrise', day: 'sun', sunset: 'sunset', night: 'moon' } as const)[skyPhase]
 
   return (
     <div className="screen">
       <header className="home-header">
         <img src={APP_ICON} alt="한배" width={36} height={36} />
+        {/* 하늘 상태 — 배경 변화의 의미를 글로도 전달 */}
+        <p className="sky-pill">
+          <Icon name={skyIcon} size={16} />
+          <span>
+            {vessel.port} · {SKY_PHASE_LABEL[skyPhase]}
+          </span>
+        </p>
       </header>
       <p className="home-greeting">
         {captain ? (
@@ -25,6 +40,22 @@ export default function HomeScreen({ store }: { store: AppStore }) {
         <br />
         오늘도 안전한 출항 되세요.
       </p>
+      <dl className="sun-times" aria-label={`${vessel.port} 오늘 일출·일몰`}>
+        <div>
+          <dt>
+            <Icon name="sunrise" size={18} />
+            일출
+          </dt>
+          <dd>{formatClock(sunTimes.sunrise)}</dd>
+        </div>
+        <div>
+          <dt>
+            <Icon name="sunset" size={18} />
+            일몰
+          </dt>
+          <dd>{formatClock(sunTimes.sunset)}</dd>
+        </div>
+      </dl>
 
       <main className="screen-body stack">
         {/* 어선 정보 */}

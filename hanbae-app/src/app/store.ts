@@ -8,6 +8,7 @@ type Action =
   | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; date: Date }
   | { type: 'setRegStep'; step: number }
   | { type: 'jump'; screen: ScreenId; regStep: number }
+  | { type: 'setSkyPreview'; sky: AppState['demo']['sky'] }
   | { type: 'showToast'; toast: Toast }
   | { type: 'hideToast'; id: number }
 
@@ -19,7 +20,7 @@ const initialState: AppState = {
   reports: INITIAL_REPORTS,
   lastSubmission: null,
   regStep: 0,
-  demo: { key: 0, prefill: false },
+  demo: { key: 0, prefill: false, sky: 'auto' },
   toast: null,
 }
 
@@ -55,10 +56,16 @@ function reducer(state: AppState, action: Action): AppState {
         screen: action.screen,
         regStep: action.regStep,
         // 등록 2·3단계로 바로 갈 때는 예시 데이터를 채워 빈 화면을 막음
-        demo: { key: state.demo.key + 1, prefill: action.screen === 'initialRegistration' && action.regStep > 0 },
+        demo: {
+          ...state.demo,
+          key: state.demo.key + 1,
+          prefill: action.screen === 'initialRegistration' && action.regStep > 0,
+        },
         lastSubmission: action.screen === 'complete' ? (state.lastSubmission ?? SAMPLE_SUBMISSION) : state.lastSubmission,
         toast: null,
       }
+    case 'setSkyPreview':
+      return { ...state, demo: { ...state.demo, sky: action.sky } }
     case 'login':
       return { ...state, captain: action.captain, screen: 'home' }
     case 'submitInitialRegistration': {
@@ -109,6 +116,10 @@ export function useAppStore() {
     (screen: ScreenId, regStep = 0) => dispatch({ type: 'jump', screen, regStep }),
     [],
   )
+  const setSkyPreview = useCallback(
+    (sky: AppState['demo']['sky']) => dispatch({ type: 'setSkyPreview', sky }),
+    [],
+  )
   const showToast = useCallback((message: string, tone: Toast['tone'] = 'success') => {
     dispatch({ type: 'showToast', toast: { id: ++toastSeq, message, tone } })
   }, [])
@@ -121,7 +132,7 @@ export function useAppStore() {
     return () => window.clearTimeout(timer)
   }, [state.toast])
 
-  return { state, navigate, login, submitInitialRegistration, setRegStep, jumpTo, showToast }
+  return { state, navigate, login, submitInitialRegistration, setRegStep, jumpTo, setSkyPreview, showToast }
 }
 
 export type AppStore = ReturnType<typeof useAppStore>

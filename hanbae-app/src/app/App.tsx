@@ -1,5 +1,7 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import { useAppStore } from './store'
+import { getSkyPhase, getSunTimes, useNow, type SkyPhase } from './sky'
+import SkyBackground from '../components/SkyBackground'
 import { TAB_SCREENS } from './constants'
 import type { TabId } from './types'
 import BottomNav from '../components/BottomNav'
@@ -25,6 +27,12 @@ export default function App() {
 
   const showNav = TAB_SCREENS.includes(state.screen)
 
+  // 홈 하늘: 주 출입항 기준 일출·일몰로 단계 결정 (플로우 패널에서 미리보기로 덮어쓸 수 있음)
+  const now = useNow()
+  const sunTimes = useMemo(() => getSunTimes(now, state.vessel.port), [now, state.vessel.port])
+  const skyPhase: SkyPhase = state.demo.sky === 'auto' ? getSkyPhase(now, sunTimes) : state.demo.sky
+  const showSky = state.screen === 'home'
+
   function renderScreen() {
     switch (state.screen) {
       case 'splash':
@@ -34,7 +42,7 @@ export default function App() {
       case 'signup':
         return <SignupScreen store={store} />
       case 'home':
-        return <HomeScreen store={store} />
+        return <HomeScreen store={store} skyPhase={skyPhase} sunTimes={sunTimes} />
       case 'initialRegistration':
         return <InitialRegistrationScreen key={state.demo.key} store={store} />
       case 'complete':
@@ -53,9 +61,12 @@ export default function App() {
   return (
     <div className="stage">
       <div
-        className={`device${state.screen === 'splash' ? ' device-onboarding' : ''}`}
+        className={`device${state.screen === 'splash' ? ' device-onboarding' : ''}${
+          showSky ? ` device-sky ink-${skyPhase === 'day' ? 'dark' : 'light'}` : ''
+        }`}
         aria-label="iPhone 15 Pro 화면 393×852"
       >
+        {showSky && <SkyBackground phase={skyPhase} />}
         <div className="status-bar" aria-hidden="true" />
         <div className="viewport" ref={scrollRef}>
           {renderScreen()}
@@ -64,7 +75,17 @@ export default function App() {
         <div className="home-indicator" aria-hidden="true" />
         {state.toast && <Toast key={state.toast.id} toast={state.toast} />}
       </div>
-      <FlowPanel screen={state.screen} regStep={state.regStep} onJump={store.jumpTo} />
+      <FlowPanel
+        screen={state.screen}
+        regStep={state.regStep}
+        onJump={store.jumpTo}
+        sky={state.demo.sky}
+        autoPhase={getSkyPhase(now, sunTimes)}
+        onSkyChange={(sky) => {
+          store.setSkyPreview(sky)
+          if (state.screen !== 'home') store.jumpTo('home')
+        }}
+      />
     </div>
   )
 }

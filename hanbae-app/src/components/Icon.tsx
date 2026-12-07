@@ -12,6 +12,10 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
   arrow: 'M5 12h14M13 6l6 6-6 6',
   doc: 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M9 13h6M9 17h6',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M4.6 4.6L6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  sunrise: 'M4 18h16M7.5 18a4.5 4.5 0 0 1 9 0M12 4v5M9 6.5L12 4l3 2.5M3.5 13.5l1.5 1M20.5 13.5l-1.5 1',
+  sunset: 'M4 18h16M7.5 18a4.5 4.5 0 0 1 9 0M12 9V4M9 6.5L12 9l3-2.5M3.5 13.5l1.5 1M20.5 13.5l-1.5 1',
 } as const
 
 export type IconName = keyof typeof PATHS

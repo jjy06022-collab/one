@@ -310,3 +310,87 @@ button { -webkit-tap-highlight-color: transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
 }
+
+/* ───────── 홈 하늘 (일출·낮·일몰·밤) ───────── */
+/* 하늘은 기기 상단에 고정, 내용은 그 위로 스크롤 */
+.device-sky .status-bar, .device-sky .viewport, .device-sky .bottom-nav, .device-sky .home-indicator { position: relative; z-index: 1; }
+.sky {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 440px;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 52%, transparent 100%);
+}
+.sky-layer { position: absolute; inset: 0; opacity: 0; transition: opacity 1.4s ease; }
+.sky-layer.is-on { opacity: 1; }
+.sky-layer-dawn { background: linear-gradient(180deg, #2b3a6b 0%, #5d5a9c 30%, #d98fa6 58%, #f8c6a6 82%, #fde9d8 100%); }
+.sky-layer-day { background: linear-gradient(180deg, #2a78d2 0%, #4f97e3 30%, #8fc0ef 62%, #d7e9fb 88%, #eef6fe 100%); }
+.sky-layer-sunset { background: linear-gradient(180deg, #1f2a57 0%, #46478a 26%, #b9618a 52%, #ef8f63 76%, #fbc996 100%); }
+.sky-layer-night { background: linear-gradient(180deg, #060b18 0%, #0c1630 40%, #18264a 75%, #26355a 100%); }
+
+/* 별 — 밤에만, 새벽·노을엔 희미하게 */
+.sky-stars {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.4s ease;
+  background-image:
+    radial-gradient(1.4px 1.4px at 12% 18%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 28% 8%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 46% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 64% 12%, #fff 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 82% 26%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 90% 6%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 22% 36%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 56% 40%, #fff 50%, transparent 51%),
+    radial-gradient(1.3px 1.3px at 74% 46%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 8% 52%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 38% 54%, #fff 50%, transparent 51%);
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+.sky-night .sky-stars { opacity: 0.9; }
+.sky-dawn .sky-stars { opacity: 0.25; }
+@keyframes twinkle { from { filter: brightness(0.7); } to { filter: brightness(1.2); } }
+
+/* 해·달 빛 */
+.sky-glow { position: absolute; width: 260px; height: 260px; border-radius: 50%; transition: all 1.4s ease; }
+.sky-day .sky-glow { right: -40px; top: 10px; background: radial-gradient(circle, rgba(255, 252, 235, 0.95) 0%, rgba(255, 246, 210, 0.45) 22%, rgba(255, 255, 255, 0) 60%); }
+.sky-dawn .sky-glow { left: -60px; top: 200px; background: radial-gradient(circle, rgba(255, 214, 170, 0.95) 0%, rgba(255, 170, 150, 0.4) 30%, rgba(255, 170, 150, 0) 62%); }
+.sky-sunset .sky-glow { right: -50px; top: 190px; background: radial-gradient(circle, rgba(255, 196, 120, 0.95) 0%, rgba(255, 140, 90, 0.45) 30%, rgba(255, 140, 90, 0) 62%); }
+.sky-night .sky-glow { right: 34px; top: 74px; width: 54px; height: 54px; background: radial-gradient(circle at 40% 40%, #fdfbf2 0%, #e9e6d8 60%, #cfcbbb 100%); box-shadow: 0 0 40px 10px rgba(220, 225, 255, 0.18); }
+
+/* 구름 — 천천히 흐름 */
+.sky-clouds { position: absolute; inset: 0; transition: opacity 1.4s ease; }
+.cloud { position: absolute; border-radius: 50%; background: #fff; filter: blur(22px); animation: drift 48s ease-in-out infinite alternate; }
+.cloud.c1 { width: 220px; height: 70px; top: 120px; left: -40px; opacity: 0.55; }
+.cloud.c2 { width: 260px; height: 80px; top: 230px; right: -60px; opacity: 0.45; animation-duration: 62s; animation-direction: alternate-reverse; }
+.cloud.c3 { width: 180px; height: 56px; top: 40px; left: 140px; opacity: 0.35; animation-duration: 56s; }
+.sky-day .sky-clouds { opacity: 1; }
+.sky-dawn .sky-clouds, .sky-sunset .sky-clouds { opacity: 0.45; }
+.sky-night .sky-clouds { opacity: 0.08; }
+@keyframes drift { from { transform: translateX(-24px); } to { transform: translateX(36px); } }
+
+/* 하늘 위 글자색 — 낮은 어두운 글자, 나머지는 흰 글자 */
+.device-sky .home-greeting, .device-sky .sun-times { transition: color 0.8s ease; }
+.ink-light .home-greeting { color: #fff; text-shadow: 0 1px 14px rgba(10, 20, 50, 0.25); }
+.ink-dark .home-greeting { color: var(--deep-navy); }
+
+.sky-pill { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 500; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.ink-dark .sky-pill { background: rgba(255, 255, 255, 0.55); color: var(--deep-navy); }
+.ink-light .sky-pill { background: rgba(255, 255, 255, 0.18); color: #fff; }
+
+.sun-times { display: flex; gap: 8px; padding: 4px var(--pad) 16px; }
+.sun-times > div { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 999px; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 13px; }
+.sun-times dt { display: inline-flex; align-items: center; gap: 5px; opacity: 0.85; }
+.sun-times dd { font-weight: 500; }
+.ink-dark .sun-times > div { background: rgba(255, 255, 255, 0.5); color: var(--deep-navy); }
+.ink-light .sun-times > div { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+/* 하늘과 겹치는 어선 카드는 반투명 유리 */
+.device-sky .vessel-card { background: rgba(255, 255, 255, 0.82); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); box-shadow: 0 8px 30px rgba(15, 35, 70, 0.08); }
+
+/* 플로우 패널 — 하늘 미리보기 선택 상태 */
+.flow-node[aria-checked='true'] { background: var(--blue); color: #fff; font-weight: 500; }
+.flow-node[aria-checked='true'] .flow-pending { background: rgba(255, 255, 255, 0.22); color: #fff; }

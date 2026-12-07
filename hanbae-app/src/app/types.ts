@@ -1,3 +1,5 @@
+import type { SkyPhase } from './sky'
+
 export type ScreenId =
   | 'splash'
   | 'login'
@@ -72,7 +74,7 @@ export interface AppState {
   lastSubmission: Submission | null
   /** 최초 등록 진행 단계 (0: 어선 정보, 1: 승선원 등록, 2: 확인) */
   regStep: number
-  /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용 */
-  demo: { key: number; prefill: boolean }
+  /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */
+  demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto' }
   toast: Toast | null
 }
