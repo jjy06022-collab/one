@@ -5,8 +5,7 @@ import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
 import Stepper from '../components/Stepper'
 import CrewCard from '../components/CrewCard'
-import Icon from '../components/Icon'
-import { CREW_ROLES, NATIONALITIES } from '../app/constants'
+import CrewAddForm from '../components/CrewAddForm'
 import { PORT_OPTION_GROUPS } from '../app/ports'
 import type { AppStore } from '../app/store'
 import type { CrewInput } from '../app/types'
@@ -21,9 +20,6 @@ interface VesselForm {
 }
 type VesselErrors = Partial<Record<keyof VesselForm, string>>
 
-const EMPTY_CREW: CrewInput = { name: '', role: '', nationality: '' }
-type CrewErrors = Partial<Record<keyof CrewInput, string>>
-
 function validateVessel(v: VesselForm): VesselErrors {
   const e: VesselErrors = {}
   if (!v.number.trim()) e.number = '어선번호를 입력해 주세요.'
@@ -31,14 +27,6 @@ function validateVessel(v: VesselForm): VesselErrors {
   const t = Number(v.tonnage)
   if (!v.tonnage.trim() || !Number.isFinite(t) || t <= 0) e.tonnage = '총톤수를 숫자로 입력해 주세요.'
   if (!v.port) e.port = '주 출입항을 선택해 주세요.'
-  return e
-}
-
-function validateCrew(c: CrewInput): CrewErrors {
-  const e: CrewErrors = {}
-  if (!c.name.trim()) e.name = '이름을 입력해 주세요.'
-  if (!c.role) e.role = '직책을 선택해 주세요.'
-  if (!c.nationality) e.nationality = '국적을 선택해 주세요.'
   return e
 }
 
@@ -61,9 +49,6 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
   const [crew, setCrew] = useState<CrewInput[]>(() =>
     prefill ? state.crew.map(({ name, role, nationality }) => ({ name, role, nationality })) : [],
   )
-  const [draft, setDraft] = useState<CrewInput>(EMPTY_CREW)
-  const [crewErrors, setCrewErrors] = useState<CrewErrors>({})
-
   function goTo(next: number) {
     setRegStep(next)
     document.querySelector('.viewport')?.scrollTo(0, 0)
@@ -79,11 +64,6 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
     if (vesselErrors[key]) setVesselErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
-  function setDraftField<K extends keyof CrewInput>(key: K, value: string) {
-    setDraft((prev) => ({ ...prev, [key]: value }))
-    if (crewErrors[key]) setCrewErrors((prev) => ({ ...prev, [key]: undefined }))
-  }
-
   function submitVessel(e: FormEvent) {
     e.preventDefault()
     const errors = validateVessel(vessel)
@@ -93,16 +73,9 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
     goTo(1)
   }
 
-  function addCrew(e: FormEvent) {
-    e.preventDefault()
-    const errors = validateCrew(draft)
-    setCrewErrors(errors)
-    const first = Object.values(errors)[0]
-    if (first) return showToast(first, 'error')
-    const added = { ...draft, name: draft.name.trim() }
-    setCrew((prev) => [...prev, added])
-    setDraft(EMPTY_CREW)
-    showToast(`${added.name} 님을 추가했어요.`)
+  function addCrew(member: CrewInput) {
+    setCrew((prev) => [...prev, member])
+    showToast(`${member.name} 님을 추가했어요.`)
   }
 
   function removeCrew(index: number) {
@@ -190,36 +163,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
               )}
             </section>
 
-            <form className="form card" onSubmit={addCrew} noValidate>
-              <h2>승선원 추가</h2>
-              <Field
-                label="이름"
-                placeholder="이름"
-                value={draft.name}
-                error={crewErrors.name}
-                onChange={(e) => setDraftField('name', e.target.value)}
-              />
-              <SelectField
-                label="직책"
-                options={CREW_ROLES}
-                placeholder="직책 선택"
-                value={draft.role}
-                error={crewErrors.role}
-                onChange={(e) => setDraftField('role', e.target.value)}
-              />
-              <SelectField
-                label="국적"
-                options={NATIONALITIES}
-                placeholder="국적 선택"
-                value={draft.nationality}
-                error={crewErrors.nationality}
-                onChange={(e) => setDraftField('nationality', e.target.value)}
-              />
-              <Button type="submit" variant="secondary">
-                <Icon name="plus" size={20} />
-                승선원 추가
-              </Button>
-            </form>
+            <CrewAddForm title="승선원 추가" onAdd={addCrew} onError={(m) => showToast(m, 'error')} />
 
             <Button onClick={confirmCrew}>다음</Button>
           </>

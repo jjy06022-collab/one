@@ -1,14 +1,26 @@
 import { useCallback, useEffect, useReducer } from 'react'
-import { INITIAL_CREW, INITIAL_REPORTS, INITIAL_VESSEL } from './constants'
-import type { AppState, Captain, CrewInput, Report, ScreenId, Toast, Vessel } from './types'
+import { INITIAL_CREW, INITIAL_NOTICES, INITIAL_REPORTS, INITIAL_VESSEL, REPORT_TITLE } from './constants'
+import type {
+  AppState,
+  Captain,
+  CrewChange,
+  CrewInput,
+  CrewMember,
+  Report,
+  ScreenId,
+  Toast,
+  Vessel,
+} from './types'
 
 type Action =
   | { type: 'navigate'; screen: ScreenId }
   | { type: 'login'; captain: Captain }
   | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; date: Date }
+  | { type: 'submitCrewChange'; change: CrewChange; date: Date }
   | { type: 'setRegStep'; step: number }
   | { type: 'jump'; screen: ScreenId; regStep: number }
   | { type: 'setSkyPreview'; sky: AppState['demo']['sky'] }
+  | { type: 'readAllNotices' }
   | { type: 'showToast'; toast: Toast }
   | { type: 'hideToast'; id: number }
 
@@ -18,6 +30,7 @@ const initialState: AppState = {
   vessel: INITIAL_VESSEL,
   crew: INITIAL_CREW,
   reports: INITIAL_REPORTS,
+  notices: INITIAL_NOTICES,
   lastSubmission: null,
   regStep: 0,
   demo: { key: 0, prefill: false, sky: 'auto' },
@@ -33,11 +46,62 @@ const SAMPLE_SUBMISSION = {
   status: '접수 완료',
 } as const
 
+/** 단계가 있는 신고 화면 — 들어올 때 1단계부터 */
+const STEP_SCREENS: readonly ScreenId[] = ['initialRegistration', 'crewChange']
+
 const pad = (n: number) => String(n).padStart(2, '0')
 const formatDate = (d: Date) => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`
 /** 접수번호 예: HB-20261207-0002 (서버 연동 전 임시 규칙) */
 const receiptNo = (d: Date, seq: number) =>
   `HB-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${String(seq).padStart(4, '0')}`
+
+const newCrew = (list: CrewInput[]): CrewMember[] =>
+  list.map((c, i) => ({ ...c, id: `c${Date.now()}-${i}`, aboard: true }))
+
+/** 변동 신고 요약 문구 — 예: 승선 1명 · 하선 1명 */
+export function describeChange(change: CrewChange) {
+  const boarding = change.added.length + change.reboard.length
+  const parts: string[] = []
+  if (boarding) parts.push(`승선 ${boarding}명`)
+  if (change.disembark.length) parts.push(`하선 ${change.disembark.length}명`)
+  return parts.join(' · ')
+}
+
+/** 신고 제출 공통 처리 — 이력·알림·완료 화면 정보 */
+function addReport(
+  state: AppState,
+  type: Report['type'],
+  summary: string,
+  date: Date,
+  next: Pick<AppState, 'vessel' | 'crew'>,
+): AppState {
+  const seq = state.reports.length + 1
+  const no = receiptNo(date, seq)
+  const report: Report = { id: `r${seq}`, type, date: formatDate(date), summary, status: '접수 완료', receiptNo: no }
+  return {
+    ...state,
+    ...next,
+    reports: [report, ...state.reports],
+    notices: [
+      {
+        id: `n${state.notices.length + 1}`,
+        title: `${REPORT_TITLE[type]} 접수됐어요`,
+        body: `접수번호 ${no} · ${summary}`,
+        date: report.date,
+        read: false,
+      },
+      ...state.notices,
+    ],
+    lastSubmission: {
+      type,
+      receiptNo: no,
+      vesselName: next.vessel.name,
+      crewCount: next.crew.filter((m) => m.aboard).length,
+      status: report.status,
+    },
+    screen: 'complete',
+  }
+}
 
 function reducer(state: AppState, action: Action): AppState {
   switch (action.type) {
@@ -45,7 +109,7 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...state,
         screen: action.screen,
-        regStep: action.screen === 'initialRegistration' ? 0 : state.regStep,
+        regStep: STEP_SCREENS.includes(action.screen) ? 0 : state.regStep,
         demo: { ...state.demo, prefill: false },
       }
     case 'setRegStep':
@@ -55,11 +119,11 @@ function reducer(state: AppState, action: Action): AppState {
         ...state,
         screen: action.screen,
         regStep: action.regStep,
-        // 등록 2·3단계로 바로 갈 때는 예시 데이터를 채워 빈 화면을 막음
+        // 신고 2단계 이후로 바로 갈 때는 예시 데이터를 채워 빈 화면을 막음
         demo: {
           ...state.demo,
           key: state.demo.key + 1,
-          prefill: action.screen === 'initialRegistration' && action.regStep > 0,
+          prefill: STEP_SCREENS.includes(action.screen) && action.regStep > 0,
         },
         lastSubmission: action.screen === 'complete' ? (state.lastSubmission ?? SAMPLE_SUBMISSION) : state.lastSubmission,
         toast: null,
@@ -68,30 +132,25 @@ function reducer(state: AppState, action: Action): AppState {
       return { ...state, demo: { ...state.demo, sky: action.sky } }
     case 'login':
       return { ...state, captain: action.captain, screen: 'home' }
-    case 'submitInitialRegistration': {
-      const seq = state.reports.length + 1
-      const report: Report = {
-        id: `r${seq}`,
-        type: 'initial',
-        date: formatDate(action.date),
-        summary: `승선원 ${action.crew.length}명 최초 등록`,
-        status: '접수 완료',
-      }
-      return {
-        ...state,
+    case 'submitInitialRegistration':
+      return addReport(state, 'initial', `승선원 ${action.crew.length}명 최초 등록`, action.date, {
         vessel: action.vessel,
-        crew: action.crew.map((c, i) => ({ ...c, id: `c${Date.now()}-${i}`, aboard: true })),
-        reports: [report, ...state.reports],
-        lastSubmission: {
-          type: 'initial',
-          receiptNo: receiptNo(action.date, seq),
-          vesselName: action.vessel.name,
-          crewCount: action.crew.length,
-          status: report.status,
-        },
-        screen: 'complete',
-      }
+        crew: newCrew(action.crew),
+      })
+    case 'submitCrewChange': {
+      const { disembark, reboard, added } = action.change
+      const crew = [
+        ...state.crew.map((m) =>
+          disembark.includes(m.id) ? { ...m, aboard: false } : reboard.includes(m.id) ? { ...m, aboard: true } : m,
+        ),
+        ...newCrew(added),
+      ]
+      return addReport(state, 'change', describeChange(action.change), action.date, { vessel: state.vessel, crew })
     }
+    case 'readAllNotices':
+      return state.notices.some((n) => !n.read)
+        ? { ...state, notices: state.notices.map((n) => ({ ...n, read: true })) }
+        : state
     case 'showToast':
       return { ...state, toast: action.toast }
     case 'hideToast':
@@ -111,6 +170,10 @@ export function useAppStore() {
       dispatch({ type: 'submitInitialRegistration', vessel, crew, date: new Date() }),
     [],
   )
+  const submitCrewChange = useCallback(
+    (change: CrewChange) => dispatch({ type: 'submitCrewChange', change, date: new Date() }),
+    [],
+  )
   const setRegStep = useCallback((step: number) => dispatch({ type: 'setRegStep', step }), [])
   const jumpTo = useCallback(
     (screen: ScreenId, regStep = 0) => dispatch({ type: 'jump', screen, regStep }),
@@ -120,6 +183,7 @@ export function useAppStore() {
     (sky: AppState['demo']['sky']) => dispatch({ type: 'setSkyPreview', sky }),
     [],
   )
+  const readAllNotices = useCallback(() => dispatch({ type: 'readAllNotices' }), [])
   const showToast = useCallback((message: string, tone: Toast['tone'] = 'success') => {
     dispatch({ type: 'showToast', toast: { id: ++toastSeq, message, tone } })
   }, [])
@@ -132,7 +196,18 @@ export function useAppStore() {
     return () => window.clearTimeout(timer)
   }, [state.toast])
 
-  return { state, navigate, login, submitInitialRegistration, setRegStep, jumpTo, setSkyPreview, showToast }
+  return {
+    state,
+    navigate,
+    login,
+    submitInitialRegistration,
+    submitCrewChange,
+    setRegStep,
+    jumpTo,
+    setSkyPreview,
+    readAllNotices,
+    showToast,
+  }
 }
 
 export type AppStore = ReturnType<typeof useAppStore>

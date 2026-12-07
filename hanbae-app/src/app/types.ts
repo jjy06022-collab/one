@@ -7,7 +7,6 @@ export type ScreenId =
   | 'home'
   | 'initialRegistration'
   | 'complete'
-  // 아래 화면은 다음 단계에서 구현 (현재는 준비 중 화면)
   | 'crewChange'
   | 'crew'
   | 'history'
@@ -48,6 +47,22 @@ export interface Report {
   date: string
   summary: string
   status: '접수 완료' | '처리 중' | '처리 완료'
+  receiptNo: string
+}
+
+/** 변동 신고 내용 — 하선·재승선할 기존 승선원 id와 새로 승선하는 사람 */
+export interface CrewChange {
+  disembark: string[]
+  reboard: string[]
+  added: CrewInput[]
+}
+
+export interface Notice {
+  id: string
+  title: string
+  body: string
+  date: string
+  read: boolean
 }
 
 /** 방금 제출한 신고 — 완료 화면에서 사용 */
@@ -72,7 +87,8 @@ export interface AppState {
   crew: CrewMember[]
   reports: Report[]
   lastSubmission: Submission | null
-  /** 최초 등록 진행 단계 (0: 어선 정보, 1: 승선원 등록, 2: 확인) */
+  notices: Notice[]
+  /** 신고 진행 단계 — 최초 등록(0: 어선 정보, 1: 승선원 등록, 2: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
   regStep: number
   /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */
   demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto' }

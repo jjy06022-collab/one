@@ -1,6 +1,6 @@
 import Button from '../components/Button'
 import Icon from '../components/Icon'
-import { REPORT_TYPE_LABEL } from '../app/constants'
+import { REPORT_TITLE } from '../app/constants'
 import type { AppStore } from '../app/store'
 
 export default function CompleteScreen({ store }: { store: AppStore }) {
@@ -24,7 +24,7 @@ export default function CompleteScreen({ store }: { store: AppStore }) {
             <Icon name="check" size={44} />
           </span>
           <span className="badge">접수 완료</span>
-          <h1>{REPORT_TYPE_LABEL[s.type]} 신고가 접수됐어요</h1>
+          <h1>{REPORT_TITLE[s.type]} 접수됐어요</h1>
           <p className="muted">처리 결과는 알림으로 알려드릴게요.</p>
         </div>
         <section className="card" aria-label="접수 정보">

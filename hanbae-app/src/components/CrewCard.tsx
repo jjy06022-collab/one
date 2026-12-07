@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import Icon from './Icon'
 import type { CrewInput } from '../app/types'
 
@@ -5,21 +6,31 @@ interface Props {
   member: CrewInput
   /** 있으면 오른쪽에 삭제 버튼 표시 */
   onRemove?: () => void
+  /** 이름 옆 상태 표시 (예: 하선 예정) */
+  tag?: { label: string; tone: 'blue' | 'red' | 'gray' }
+  /** 오른쪽 동작 버튼 (삭제 대신) */
+  action?: ReactNode
+  /** 하선한 승선원처럼 흐리게 */
+  muted?: boolean
 }
 
 /** 승선원 한 명 — 이니셜 원 + 이름 + 직책·국적 */
-export default function CrewCard({ member, onRemove }: Props) {
+export default function CrewCard({ member, onRemove, tag, action, muted }: Props) {
   return (
-    <li className="crew-row">
+    <li className={`crew-row${muted ? ' is-muted' : ''}`}>
       <span className="crew-avatar" aria-hidden="true">
         {member.name.charAt(0)}
       </span>
       <div className="crew-info">
-        <strong>{member.name}</strong>
+        <strong>
+          {member.name}
+          {tag && <span className={`crew-tag tag-${tag.tone}`}>{tag.label}</span>}
+        </strong>
         <span>
           {member.role} · {member.nationality}
         </span>
       </div>
+      {action}
       {onRemove && (
         <button type="button" className="icon-btn" aria-label={`${member.name} 삭제`} onClick={onRemove}>
           <Icon name="close" size={20} />

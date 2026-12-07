@@ -12,7 +12,10 @@ import SignupScreen from '../screens/SignupScreen'
 import HomeScreen from '../screens/HomeScreen'
 import InitialRegistrationScreen from '../screens/InitialRegistrationScreen'
 import CompleteScreen from '../screens/CompleteScreen'
-import PlaceholderScreen from '../screens/PlaceholderScreen'
+import CrewChangeScreen from '../screens/CrewChangeScreen'
+import CrewScreen from '../screens/CrewScreen'
+import HistoryScreen from '../screens/HistoryScreen'
+import NotificationsScreen from '../screens/NotificationsScreen'
 import FlowPanel from '../demo/FlowPanel'
 
 export default function App() {
@@ -48,13 +51,13 @@ export default function App() {
       case 'complete':
         return <CompleteScreen store={store} />
       case 'crewChange':
-        return <PlaceholderScreen title="승선원 변동 신고" onBack={() => navigate('home')} />
+        return <CrewChangeScreen key={state.demo.key} store={store} />
       case 'crew':
-        return <PlaceholderScreen title="승선원" />
+        return <CrewScreen store={store} />
       case 'history':
-        return <PlaceholderScreen title="신고 이력" />
+        return <HistoryScreen store={store} />
       case 'notifications':
-        return <PlaceholderScreen title="알림" />
+        return <NotificationsScreen store={store} />
     }
   }
 
@@ -71,7 +74,13 @@ export default function App() {
         <div className="viewport" ref={scrollRef}>
           {renderScreen()}
         </div>
-        {showNav && <BottomNav active={state.screen as TabId} onSelect={navigate} />}
+        {showNav && (
+          <BottomNav
+            active={state.screen as TabId}
+            onSelect={navigate}
+            unread={state.notices.filter((n) => !n.read).length}
+          />
+        )}
         <div className="home-indicator" aria-hidden="true" />
         {state.toast && <Toast key={state.toast.id} toast={state.toast} />}
       </div>

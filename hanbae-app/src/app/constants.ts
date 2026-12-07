@@ -1,4 +1,4 @@
-import type { CrewMember, Report, ScreenId, TabId, Vessel } from './types'
+import type { CrewMember, Notice, Report, ScreenId, TabId, Vessel } from './types'
 
 export const SERVICE_NAME = '한배'
 export const SLOGAN = '승선원 신고, 한 곳에서.'
@@ -21,7 +21,17 @@ export const INITIAL_CREW: CrewMember[] = [
 ]
 
 export const INITIAL_REPORTS: Report[] = [
-  { id: 'r1', type: 'initial', date: '2026.12.01', summary: '승선원 3명 최초 등록', status: '처리 완료' },
+  { id: 'r1', type: 'initial', date: '2026.12.01', summary: '승선원 3명 최초 등록', status: '처리 완료', receiptNo: 'HB-20261201-0001' },
+]
+
+export const INITIAL_NOTICES: Notice[] = [
+  {
+    id: 'n1',
+    title: '최초 승선원 등록이 처리됐어요',
+    body: '접수번호 HB-20261201-0001 · 승선원 3명',
+    date: '2026.12.01',
+    read: true,
+  },
 ]
 
 export const CREW_ROLES = ['선장', '기관장', '갑판장', '갑판원', '기관원', '조리원'] as const
@@ -29,6 +39,9 @@ export const CREW_ROLES = ['선장', '기관장', '갑판장', '갑판원', '기
 export const NATIONALITIES = ['한국', '베트남', '인도네시아', '필리핀', '미얀마', '스리랑카', '중국', '기타'] as const
 
 export const REPORT_TYPE_LABEL = { initial: '최초 등록', change: '변동 신고' } as const
+
+/** 완료·알림 문구 (조사까지 맞춘 전체 이름) */
+export const REPORT_TITLE = { initial: '최초 승선원 등록이', change: '승선원 변동 신고가' } as const
 
 export const TABS: { id: TabId; label: string }[] = [
   { id: 'home', label: '홈' },
