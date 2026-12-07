@@ -52,7 +52,10 @@ export default function App() {
 
   return (
     <div className="stage">
-      <div className="device" aria-label="iPhone 15 Pro 화면 393×852">
+      <div
+        className={`device${state.screen === 'splash' ? ' device-onboarding' : ''}`}
+        aria-label="iPhone 15 Pro 화면 393×852"
+      >
         <div className="status-bar" aria-hidden="true" />
         <div className="viewport" ref={scrollRef}>
           {renderScreen()}
