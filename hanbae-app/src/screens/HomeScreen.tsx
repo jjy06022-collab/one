@@ -1,4 +1,3 @@
-import Button from '../components/Button'
 import Icon from '../components/Icon'
 import { APP_ICON, REPORT_TYPE_LABEL } from '../app/constants'
 import type { AppStore } from '../app/store'
@@ -10,126 +9,126 @@ interface Props {
   sunTimes: SunTimes
 }
 
+const SKY_ICON = { dawn: 'sunrise', day: 'sun', sunset: 'sunset', night: 'moon' } as const
+const GREETING: Record<SkyPhase, string> = {
+  dawn: '좋은 아침이에요',
+  day: '오늘도 안전한 조업 되세요',
+  sunset: '해가 지고 있어요',
+  night: '편안한 밤 되세요',
+}
+
+/**
+ * 홈 — 하늘 위 큰 숫자(승선 인원) 히어로 + 아래에서 올라오는 흰 시트
+ * 참고: 날씨 앱의 '큰 온도 + 한 줄 정보' 구성
+ */
 export default function HomeScreen({ store, skyPhase, sunTimes }: Props) {
   const { state, navigate } = store
   const { vessel, crew, reports, captain } = state
   const aboardCount = crew.filter((m) => m.aboard).length
   const recent = reports[0]
-  const skyIcon = ({ dawn: 'sunrise', day: 'sun', sunset: 'sunset', night: 'moon' } as const)[skyPhase]
 
   return (
-    <div className="screen">
+    <div className="screen home">
       <header className="home-header">
-        <img src={APP_ICON} alt="한배" width={36} height={36} />
+        <img src={APP_ICON} alt="한배" width={34} height={34} />
         {/* 하늘 상태 — 배경 변화의 의미를 글로도 전달 */}
-        <p className="sky-pill">
-          <Icon name={skyIcon} size={16} />
-          <span>
-            {vessel.port} · {SKY_PHASE_LABEL[skyPhase]}
-          </span>
+        <p className="home-sky-label">
+          <Icon name={SKY_ICON[skyPhase]} size={16} />
+          {vessel.port} · {SKY_PHASE_LABEL[skyPhase]}
         </p>
       </header>
-      <p className="home-greeting">
-        {captain ? (
-          <>
-            <strong>{captain.name}</strong> 선장님,
-          </>
-        ) : (
-          '선장님,'
-        )}
-        <br />
-        오늘도 안전한 출항 되세요.
-      </p>
-      <dl className="sun-times" aria-label={`${vessel.port} 오늘 일출·일몰`}>
-        <div>
-          <dt>
-            <Icon name="sunrise" size={18} />
-            일출
-          </dt>
-          <dd>{formatClock(sunTimes.sunrise)}</dd>
-        </div>
-        <div>
-          <dt>
-            <Icon name="sunset" size={18} />
-            일몰
-          </dt>
-          <dd>{formatClock(sunTimes.sunset)}</dd>
-        </div>
-      </dl>
 
-      <main className="screen-body stack">
-        {/* 어선 정보 */}
-        <section className="card vessel-card" aria-labelledby="vessel-title">
-          <div className="vessel-top">
-            <span className="icon-circle">
-              <Icon name="ship" />
-            </span>
-            <div>
-              <h2 id="vessel-title">{vessel.name}</h2>
-              <p>어선번호 {vessel.number}</p>
-            </div>
+      {/* 어선 요약 */}
+      <section className="home-hero" aria-labelledby="hero-vessel">
+        <p className="hero-greeting">
+          {captain ? `${captain.name} 선장님, ` : ''}
+          {GREETING[skyPhase]}
+        </p>
+        <h1 id="hero-vessel" className="hero-vessel">
+          {vessel.name}
+          <span>{vessel.number}</span>
+        </h1>
+        <p className="hero-count">
+          <strong>{aboardCount}</strong>
+          <span>명 승선 중</span>
+        </p>
+        <p className="hero-meta">
+          <span>{vessel.port}</span>
+          <span aria-hidden="true">·</span>
+          <span>{vessel.tonnage}</span>
+          <span aria-hidden="true">·</span>
+          <span className="hero-status">
+            <Icon name={vessel.reportStatus === '정상' ? 'check' : 'bell'} size={14} />
+            신고 상태 {vessel.reportStatus}
+          </span>
+        </p>
+        <p className="hero-meta">
+          <span>일출 {formatClock(sunTimes.sunrise)}</span>
+          <span aria-hidden="true">·</span>
+          <span>일몰 {formatClock(sunTimes.sunset)}</span>
+        </p>
+      </section>
+
+      <main className="home-sheet">
+        {/* 핵심 기능 두 가지 — 같은 형태·같은 크기 */}
+        <section aria-labelledby="actions-title">
+          <h2 id="actions-title" className="sheet-title">
+            신고하기
+          </h2>
+          <div className="action-list">
+            <button type="button" className="action-row" onClick={() => navigate('initialRegistration')}>
+              <span className="action-icon tone-blue">
+                <Icon name="plus" />
+              </span>
+              <span className="action-text">
+                <strong>최초 승선원 등록</strong>
+                <span>어선과 승선원을 처음 등록해요</span>
+              </span>
+              <Icon name="chevron" size={20} />
+            </button>
+            <button type="button" className="action-row" onClick={() => navigate('crewChange')}>
+              <span className="action-icon tone-teal">
+                <Icon name="swap" />
+              </span>
+              <span className="action-text">
+                <strong>승선원 변동 신고</strong>
+                <span>승선·하선 변경을 신고해요</span>
+              </span>
+              <Icon name="chevron" size={20} />
+            </button>
           </div>
-          <p className="vessel-count">
-            <strong>{aboardCount}</strong>
-            <span>명 승선 중</span>
-          </p>
-          <ul className="chips" aria-label="어선 상태">
-            <li className="chip">{vessel.port}</li>
-            <li className="chip">{vessel.tonnage}</li>
-            <li className={`chip chip-dot ${vessel.reportStatus === '정상' ? 'chip-success' : ''}`}>
-              신고 상태 {vessel.reportStatus}
-            </li>
-          </ul>
-        </section>
-
-        {/* 핵심 기능 두 가지 — 같은 크기 */}
-        <section className="action-grid" aria-label="신고하기">
-          <button type="button" className="action-card action-primary" onClick={() => navigate('initialRegistration')}>
-            <span className="icon-circle">
-              <Icon name="plus" />
-            </span>
-            <div>
-              <strong>최초 승선원 등록</strong>
-              <span>어선과 승선원을 처음 등록해요</span>
-            </div>
-          </button>
-          <button type="button" className="action-card action-secondary" onClick={() => navigate('crewChange')}>
-            <span className="icon-circle">
-              <Icon name="swap" />
-            </span>
-            <div>
-              <strong>승선원 변동 신고</strong>
-              <span>승선·하선 변경을 신고해요</span>
-            </div>
-          </button>
         </section>
 
         {/* 최근 신고 */}
-        <section className="card report-card" aria-labelledby="recent-title">
-          <div className="card-head">
-            <h2 id="recent-title">최근 신고</h2>
-            {recent && <span className="chip chip-blue">{REPORT_TYPE_LABEL[recent.type]}</span>}
+        <section aria-labelledby="recent-title">
+          <div className="sheet-head">
+            <h2 id="recent-title" className="sheet-title">
+              최근 신고
+            </h2>
+            <button type="button" className="link-btn" onClick={() => navigate('history')}>
+              신고 이력 보기
+              <Icon name="chevron" size={16} />
+            </button>
           </div>
           {recent ? (
-            <>
-              <p className="report-summary">{recent.summary}</p>
-              <dl className="rows">
-                <div>
-                  <dt>신고 날짜</dt>
-                  <dd>{recent.date}</dd>
-                </div>
-                <div>
-                  <dt>처리 상태</dt>
-                  <dd>{recent.status}</dd>
-                </div>
-              </dl>
-            </>
+            <div className="report-row">
+              <span className="action-icon tone-gray">
+                <Icon name="doc" />
+              </span>
+              <span className="action-text">
+                <strong>{recent.summary}</strong>
+                <span>
+                  {REPORT_TYPE_LABEL[recent.type]} · {recent.date}
+                </span>
+              </span>
+              <span className={`status-badge${recent.status === '처리 완료' ? ' is-done' : ''}`}>
+                {recent.status === '처리 완료' && <Icon name="check" size={13} />}
+                {recent.status}
+              </span>
+            </div>
           ) : (
             <p className="empty">아직 신고 내역이 없어요.</p>
           )}
-          <Button variant="secondary" onClick={() => navigate('history')}>
-            신고 이력 보기
-          </Button>
         </section>
       </main>
     </div>
