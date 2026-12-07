@@ -7,6 +7,8 @@ interface Props {
   store: AppStore
   skyPhase: SkyPhase
   sunTimes: SunTimes
+  /** 글씨 크기 시트 열기 */
+  onTextSize: () => void
 }
 
 const SKY_ICON = { dawn: 'sunrise', day: 'sun', sunset: 'sunset', night: 'moon' } as const
@@ -21,7 +23,7 @@ const GREETING: Record<SkyPhase, string> = {
  * 홈 — 하늘 위 큰 숫자(승선 인원) 히어로 + 아래에서 올라오는 흰 시트
  * 참고: 날씨 앱의 '큰 온도 + 한 줄 정보' 구성
  */
-export default function HomeScreen({ store, skyPhase, sunTimes }: Props) {
+export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize }: Props) {
   const { state, navigate } = store
   const { vessel, crew, reports, captain } = state
   const aboardCount = crew.filter((m) => m.aboard).length
@@ -30,6 +32,11 @@ export default function HomeScreen({ store, skyPhase, sunTimes }: Props) {
   return (
     <div className="screen home">
       <header className="home-header">
+        <button type="button" className="text-size-btn" aria-label="글씨 크기" onClick={onTextSize}>
+          <span aria-hidden="true">
+            가<b>가</b>
+          </span>
+        </button>
         {/* 하늘 상태 — 배경 변화의 의미를 글로도 전달 */}
         <p className="home-sky-label">
           <Icon name={SKY_ICON[skyPhase]} size={16} />

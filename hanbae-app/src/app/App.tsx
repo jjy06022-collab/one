@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useAppStore } from './store'
 import { getSkyPhase, getSunTimes, useNow, type SkyPhase } from './sky'
 import SkyBackground from '../components/SkyBackground'
@@ -17,11 +17,16 @@ import CrewScreen from '../screens/CrewScreen'
 import HistoryScreen from '../screens/HistoryScreen'
 import NotificationsScreen from '../screens/NotificationsScreen'
 import FlowPanel from '../demo/FlowPanel'
+import TextSizeSheet from '../components/TextSizeSheet'
+import { useTextScale } from './textScale'
 
 export default function App() {
   const store = useAppStore()
   const { state, navigate } = store
   const scrollRef = useRef<HTMLDivElement>(null)
+  const textScale = useTextScale()
+  const [textSizeOpen, setTextSizeOpen] = useState(false)
+  const closeTextSize = useCallback(() => setTextSizeOpen(false), [])
 
   // 화면 이동 시 항상 맨 위로
   useEffect(() => {
@@ -45,7 +50,14 @@ export default function App() {
       case 'signup':
         return <SignupScreen store={store} />
       case 'home':
-        return <HomeScreen store={store} skyPhase={skyPhase} sunTimes={sunTimes} />
+        return (
+          <HomeScreen
+            store={store}
+            skyPhase={skyPhase}
+            sunTimes={sunTimes}
+            onTextSize={() => setTextSizeOpen(true)}
+          />
+        )
       case 'initialRegistration':
         return <InitialRegistrationScreen key={state.demo.key} store={store} />
       case 'complete':
@@ -67,6 +79,7 @@ export default function App() {
         className={`device${state.screen === 'splash' ? ' device-onboarding' : ''}${
           showSky ? ` device-sky ink-${skyPhase === 'day' ? 'dark' : 'light'}` : ''
         }`}
+        style={{ '--text-scale': textScale.value } as CSSProperties}
         aria-label="iPhone 15 Pro 화면 393×852"
       >
         {showSky && <SkyBackground phase={skyPhase} />}
@@ -83,6 +96,9 @@ export default function App() {
         )}
         <div className="home-indicator" aria-hidden="true" />
         {state.toast && <Toast key={state.toast.id} toast={state.toast} />}
+        {textSizeOpen && (
+          <TextSizeSheet value={textScale.id} onChange={textScale.change} onClose={closeTextSize} />
+        )}
       </div>
       <FlowPanel
         screen={state.screen}

@@ -6,7 +6,7 @@ import { APP_ICON, SERVICE_NAME, SLOGAN } from '../app/constants'
 let hasPlayed = false
 
 /**
- * 온보딩(스플래시) — 블루 그라데이션 + 반투명 아치 도형 + 흰색 굵은 문구 + 흰 알약 버튼
+ * 온보딩(스플래시) — 흰 바탕(아래쪽만 은은한 하늘빛) + 연파랑 아치 도형 + 남색 굵은 문구 + 파란 알약 버튼
  * 기기 배경 그라데이션은 App에서 .device-onboarding으로 적용 (상태바·홈 바 영역까지 채움)
  */
 export default function SplashScreen({ onStart }: { onStart: () => void }) {
@@ -36,7 +36,7 @@ export default function SplashScreen({ onStart }: { onStart: () => void }) {
       </p>
 
       <div className="splash-footer">
-        <Button variant="light" onClick={onStart}>
+        <Button className="btn-pill" onClick={onStart}>
           시작하기
         </Button>
       </div>
