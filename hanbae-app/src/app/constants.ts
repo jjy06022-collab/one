@@ -28,8 +28,6 @@ export const CREW_ROLES = ['선장', '기관장', '갑판장', '갑판원', '기
 
 export const NATIONALITIES = ['한국', '베트남', '인도네시아', '필리핀', '미얀마', '스리랑카', '중국', '기타'] as const
 
-export const PORTS = ['제주항', '서귀포항', '한림항', '성산포항', '모슬포항', '화순항', '애월항', '추자항'] as const
-
 export const REPORT_TYPE_LABEL = { initial: '최초 등록', change: '변동 신고' } as const
 
 export const TABS: { id: TabId; label: string }[] = [

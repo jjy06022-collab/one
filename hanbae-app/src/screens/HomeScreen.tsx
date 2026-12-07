@@ -1,5 +1,5 @@
 import Icon from '../components/Icon'
-import { APP_ICON, REPORT_TYPE_LABEL } from '../app/constants'
+import { REPORT_TYPE_LABEL } from '../app/constants'
 import type { AppStore } from '../app/store'
 import { SKY_PHASE_LABEL, formatClock, type SkyPhase, type SunTimes } from '../app/sky'
 
@@ -30,7 +30,6 @@ export default function HomeScreen({ store, skyPhase, sunTimes }: Props) {
   return (
     <div className="screen home">
       <header className="home-header">
-        <img src={APP_ICON} alt="한배" width={34} height={34} />
         {/* 하늘 상태 — 배경 변화의 의미를 글로도 전달 */}
         <p className="home-sky-label">
           <Icon name={SKY_ICON[skyPhase]} size={16} />

@@ -215,8 +215,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* ───────── 홈 ───────── */
 /* 하늘 위: 로고 + 하늘 상태 / 히어로 (색은 .ink-light · .ink-dark 에서) */
-.home-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px var(--pad) 0; height: 52px; }
-.home-header img { filter: drop-shadow(0 4px 10px rgba(8, 30, 60, 0.18)); }
+.home-header { display: flex; align-items: center; justify-content: flex-end; gap: 12px; padding: 4px var(--pad) 0; height: 52px; }
 .home-sky-label { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; }
 
 .home-hero { padding: 22px 24px 30px; display: flex; flex-direction: column; }

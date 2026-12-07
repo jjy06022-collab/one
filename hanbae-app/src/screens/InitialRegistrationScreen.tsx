@@ -6,7 +6,8 @@ import Header from '../components/Header'
 import Stepper from '../components/Stepper'
 import CrewCard from '../components/CrewCard'
 import Icon from '../components/Icon'
-import { CREW_ROLES, NATIONALITIES, PORTS } from '../app/constants'
+import { CREW_ROLES, NATIONALITIES } from '../app/constants'
+import { PORT_OPTION_GROUPS } from '../app/ports'
 import type { AppStore } from '../app/store'
 import type { CrewInput } from '../app/types'
 
@@ -161,7 +162,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
             />
             <SelectField
               label="주 출입항"
-              options={PORTS}
+              groups={PORT_OPTION_GROUPS}
               placeholder="항구 선택"
               value={vessel.port}
               error={vesselErrors.port}
