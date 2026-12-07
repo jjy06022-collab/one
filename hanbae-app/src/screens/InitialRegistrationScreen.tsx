@@ -9,7 +9,7 @@ import CrewAddForm from '../components/CrewAddForm'
 import Icon from '../components/Icon'
 import { FISHERY_TYPES, SAMPLE_CAPTAIN } from '../app/constants'
 import { PORT_OPTION_GROUPS } from '../app/ports'
-import { digitsOnly, formatIdNumber, formatPhone, isValidPersonId, maskIdNumber, maskPhone } from '../app/utils'
+import { checkCrewList, digitsOnly, formatIdNumber, sameId, formatPhone, isValidPersonId, maskIdNumber, maskPhone } from '../app/utils'
 import type { AppStore } from '../app/store'
 import type { CrewInput } from '../app/types'
 
@@ -150,6 +150,10 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
   }
 
   function addCrew(member: CrewInput) {
+    if (crew.some((m) => sameId(m.idNumber, member.idNumber))) {
+      showToast('이미 명부에 있는 선원이에요.', 'error')
+      return false
+    }
     setCrew((prev) => [...prev, member])
     showToast(`${member.name} 님을 추가했어요.`)
   }
@@ -162,6 +166,8 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
   function confirmCrew() {
     if (crew.length === 0) return showToast('승선원을 1명 이상 추가해 주세요.', 'error')
+    const problem = checkCrewList(crew, state.vessel.maxCrew)
+    if (problem) return showToast(problem, 'error')
     goTo(3)
   }
 

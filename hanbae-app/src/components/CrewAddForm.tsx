@@ -59,7 +59,8 @@ function validate(c: Draft): Errors {
 
 interface Props {
   title: string
-  onAdd: (member: CrewInput) => void
+  /** false를 돌려주면(중복 등) 입력값을 그대로 둠 */
+  onAdd: (member: CrewInput) => boolean | void
   onError: (message: string) => void
 }
 
@@ -92,7 +93,7 @@ export default function CrewAddForm({ title, onAdd, onError }: Props) {
     setErrors(next)
     const first = Object.values(next).find(Boolean)
     if (first) return onError(first)
-    onAdd({
+    const ok = onAdd({
       name: draft.name.trim(),
       role: draft.role,
       nationality: draft.nationality,
@@ -102,7 +103,7 @@ export default function CrewAddForm({ title, onAdd, onError }: Props) {
       phone: draft.phone || undefined,
       licenseNo: draft.licenseNo.trim() || undefined,
     })
-    setDraft(EMPTY)
+    if (ok !== false) setDraft(EMPTY)
   }
 
   return (

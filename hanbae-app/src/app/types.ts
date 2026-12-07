@@ -62,6 +62,8 @@ export interface Vessel {
   radio?: string
   /** 평균조업일수 (일) */
   avgFishingDays?: number
+  /** 최대승선인원 — 어선원부(관청 자료)에 있는 값. 해경 신고 시스템이 초과 여부를 검사함 */
+  maxCrew?: number
   /** 어선 소유자 — null이면 선장과 같음 */
   owner?: Owner | null
   reportStatus: '정상' | '확인 필요'
@@ -101,11 +103,16 @@ export interface Report {
   receiptNo: string
 }
 
-/** 변동 신고 내용 — 하선·재승선할 기존 승선원 id와 새로 승선하는 사람 */
+/**
+ * 변동 신고 내용 — 해양경찰청 인터넷 승선원변동신고(coss.kcg.go.kr)와 같은 범위:
+ * 하선(삭제)·재승선할 기존 승선원 id, 새로 타는 사람, 업종·평균조업일수 변경(바뀔 때만)
+ */
 export interface CrewChange {
   disembark: string[]
   reboard: string[]
   added: CrewInput[]
+  fishery?: string
+  avgFishingDays?: number
 }
 
 export interface Notice {

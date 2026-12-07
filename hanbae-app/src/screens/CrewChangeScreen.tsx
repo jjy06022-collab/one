@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import Button from '../components/Button'
+import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
 import Stepper from '../components/Stepper'
 import CrewCard from '../components/CrewCard'
 import CrewAddForm from '../components/CrewAddForm'
+import { FISHERY_TYPES } from '../app/constants'
 import { describeChange, type AppStore } from '../app/store'
-import type { CrewInput, CrewMember } from '../app/types'
+import { checkCrewList, digitsOnly, sameId } from '../app/utils'
+import type { CrewChange, CrewInput, CrewMember } from '../app/types'
 
 const STEPS = ['변동 선택', '확인'] as const
 
@@ -15,7 +18,9 @@ const SAMPLE_ADDED: CrewInput[] = [
 ]
 
 /**
- * 승선원 변동 신고 — ① 하선·재승선 표시 + 새 승선원 추가 → ② 확인 → 제출
+ * 승선원 변동 신고 — ① 하선·재승선 표시 + 새 승선원 추가 + 업종·평균조업일수 변경 → ② 확인 → 제출
+ * 해양경찰청 인터넷 승선원변동신고(coss.kcg.go.kr)의 검사 규칙을 따름:
+ * 선장은 하선 불가 · 선장 1명 · 같은 선원 중복 불가 · 최대승선인원 이하
  * 승선 여부를 뒤집을 사람만 `toggled`에 담음
  */
 export default function CrewChangeScreen({ store }: { store: AppStore }) {
@@ -29,16 +34,30 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
     return last ? [last.id] : []
   })
   const [added, setAdded] = useState<CrewInput[]>(() => (prefill ? SAMPLE_ADDED : []))
+  // 업종·평균조업일수 — 바뀐 경우에만 신고 내용에 들어감
+  const [fishery, setFishery] = useState(state.vessel.fishery ?? '')
+  const [avgDays, setAvgDays] = useState(String(state.vessel.avgFishingDays ?? ''))
+  const maxCrew = state.vessel.maxCrew
 
   const isToggled = (m: CrewMember) => toggled.includes(m.id)
   const willBeAboard = (m: CrewMember) => m.aboard !== isToggled(m)
 
   const disembark = state.crew.filter((m) => m.aboard && isToggled(m))
   const reboard = state.crew.filter((m) => !m.aboard && isToggled(m))
-  const change = { disembark: disembark.map((m) => m.id), reboard: reboard.map((m) => m.id), added }
+  const fisheryChanged = fishery !== '' && fishery !== state.vessel.fishery
+  const avgDaysNum = Number(avgDays)
+  const avgDaysChanged = avgDays !== '' && avgDaysNum !== state.vessel.avgFishingDays
+  const change: CrewChange = {
+    disembark: disembark.map((m) => m.id),
+    reboard: reboard.map((m) => m.id),
+    added,
+    ...(fisheryChanged && { fishery }),
+    ...(avgDaysChanged && { avgFishingDays: avgDaysNum }),
+  }
+  const afterList = [...state.crew.filter(willBeAboard), ...added]
   const beforeCount = state.crew.filter((m) => m.aboard).length
   const afterCount = state.crew.filter(willBeAboard).length + added.length
-  const changeCount = disembark.length + reboard.length + added.length
+  const changeCount = disembark.length + reboard.length + added.length + Number(fisheryChanged) + Number(avgDaysChanged)
 
   // 승선 중인 사람을 먼저, 하선한 사람은 아래에
   const ordered = [...state.crew.filter((m) => m.aboard), ...state.crew.filter((m) => !m.aboard)]
@@ -53,6 +72,19 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
   }
 
   function addCrew(member: CrewInput) {
+    // 해경 시스템처럼 같은 선원을 두 번 넣지 않음 — 하선한 사람은 명단에서 '승선'으로
+    const existing = state.crew.find((m) => sameId(m.idNumber, member.idNumber))
+    const duplicate = existing
+      ? existing.aboard
+        ? '이미 승선 중인 선원이에요.'
+        : `${existing.name} 님은 명단에 있어요. 현재 명단에서 '승선'을 눌러 주세요.`
+      : added.some((m) => sameId(m.idNumber, member.idNumber))
+        ? '이미 추가한 선원이에요.'
+        : null
+    if (duplicate) {
+      showToast(duplicate, 'error')
+      return false
+    }
     setAdded((prev) => [...prev, member])
     showToast(`${member.name} 님을 승선 예정에 추가했어요.`)
   }
@@ -60,6 +92,10 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
   function next() {
     if (changeCount === 0) return showToast('변동 내용을 1건 이상 선택해 주세요.', 'error')
     if (afterCount === 0) return showToast('승선원이 1명 이상 남아 있어야 해요.', 'error')
+    if (avgDays !== '' && (!Number.isInteger(avgDaysNum) || avgDaysNum < 1 || avgDaysNum > 365))
+      return showToast('평균조업일수를 일 단위 숫자로 입력해 주세요.', 'error')
+    const problem = checkCrewList(afterList, maxCrew)
+    if (problem) return showToast(problem, 'error')
     goTo(1)
   }
 
@@ -76,7 +112,9 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
             <section className="card" aria-labelledby="current-title">
               <div className="card-head">
                 <h2 id="current-title">현재 명단</h2>
-                <span className="chip chip-blue">승선 {beforeCount}명</span>
+                <span className="chip chip-blue">
+                  승선 {beforeCount}명{maxCrew ? ` / 최대 ${maxCrew}명` : ''}
+                </span>
               </div>
               {ordered.length === 0 ? (
                 <p className="empty">등록된 승선원이 없어요.</p>
@@ -84,6 +122,8 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
                 <ul className="crew-list">
                   {ordered.map((m) => {
                     const on = isToggled(m)
+                    // 해경 시스템과 같이 승선 중인 선장은 하선(삭제)할 수 없음
+                    const lockedCaptain = m.aboard && m.role === '선장'
                     const tag = on
                       ? m.aboard
                         ? ({ label: '하선 예정', tone: 'red' } as const)
@@ -98,6 +138,7 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
                         tag={tag}
                         muted={!willBeAboard(m)}
                         action={
+                          !lockedCaptain && (
                           <button
                             type="button"
                             className={`toggle-btn${on ? ' is-on' : ''}`}
@@ -107,6 +148,7 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
                           >
                             {on ? '취소' : m.aboard ? '하선' : '승선'}
                           </button>
+                          )
                         }
                       />
                     )
@@ -136,6 +178,27 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
 
             <CrewAddForm title="새 승선원 추가" onAdd={addCrew} onError={(m) => showToast(m, 'error')} />
 
+            <section className="card form" aria-labelledby="fishery-title">
+              <div>
+                <h2 id="fishery-title">업종·평균조업일수</h2>
+                <p className="muted">바뀐 경우에만 고쳐 주세요.</p>
+              </div>
+              <SelectField
+                label="조업 업종"
+                options={FISHERY_TYPES}
+                placeholder="업종 선택"
+                value={fishery}
+                onChange={(e) => setFishery(e.target.value)}
+              />
+              <Field
+                label="평균조업일수 (일)"
+                inputMode="numeric"
+                placeholder="예: 1"
+                value={avgDays}
+                onChange={(e) => setAvgDays(digitsOnly(e.target.value).slice(0, 3))}
+              />
+            </section>
+
             <Button onClick={next}>다음</Button>
           </>
         )}
@@ -153,6 +216,22 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
                   <dt>변동 내용</dt>
                   <dd>{describeChange(change)}</dd>
                 </div>
+                {fisheryChanged && (
+                  <div>
+                    <dt>업종</dt>
+                    <dd>
+                      {state.vessel.fishery} → <strong className="text-blue">{fishery}</strong>
+                    </dd>
+                  </div>
+                )}
+                {avgDaysChanged && (
+                  <div>
+                    <dt>평균조업일수</dt>
+                    <dd>
+                      {state.vessel.avgFishingDays}일 → <strong className="text-blue">{avgDaysNum}일</strong>
+                    </dd>
+                  </div>
+                )}
                 <div>
                   <dt>승선 인원</dt>
                   <dd>

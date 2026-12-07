@@ -14,6 +14,7 @@ export const INITIAL_VESSEL: Vessel = {
   fishery: '연안복합어업',
   radio: 'VHF-DSC, V-Pass',
   avgFishingDays: 1,
+  maxCrew: 8,
   owner: null,
   reportStatus: '정상',
 }

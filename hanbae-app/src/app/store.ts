@@ -58,12 +58,14 @@ const receiptNo = (d: Date, seq: number) =>
 const newCrew = (list: CrewInput[]): CrewMember[] =>
   list.map((c, i) => ({ ...c, id: `c${Date.now()}-${i}`, aboard: true }))
 
-/** 변동 신고 요약 문구 — 예: 승선 1명 · 하선 1명 */
+/** 변동 신고 요약 문구 — 예: 승선 1명 · 하선 1명 · 업종 변경 */
 export function describeChange(change: CrewChange) {
   const boarding = change.added.length + change.reboard.length
   const parts: string[] = []
   if (boarding) parts.push(`승선 ${boarding}명`)
   if (change.disembark.length) parts.push(`하선 ${change.disembark.length}명`)
+  if (change.fishery) parts.push('업종 변경')
+  if (change.avgFishingDays) parts.push('평균조업일수 변경')
   return parts.join(' · ')
 }
 
@@ -148,14 +150,19 @@ function reducer(state: AppState, action: Action): AppState {
         captain: { ...state.captain, ...action.reporter },
       }
     case 'submitCrewChange': {
-      const { disembark, reboard, added } = action.change
+      const { disembark, reboard, added, fishery, avgFishingDays } = action.change
       const crew = [
         ...state.crew.map((m) =>
           disembark.includes(m.id) ? { ...m, aboard: false } : reboard.includes(m.id) ? { ...m, aboard: true } : m,
         ),
         ...newCrew(added),
       ]
-      return addReport(state, 'change', describeChange(action.change), action.date, { vessel: state.vessel, crew })
+      const vessel = {
+        ...state.vessel,
+        ...(fishery && { fishery }),
+        ...(avgFishingDays && { avgFishingDays }),
+      }
+      return addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew })
     }
     case 'readAllNotices':
       return state.notices.some((n) => !n.read)

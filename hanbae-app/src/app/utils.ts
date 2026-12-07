@@ -50,6 +50,22 @@ export function maskIdNumber(id: string) {
   return d.length < 7 ? id : `${d.slice(0, 6)}-${d[6]}******`
 }
 
+/** 같은 사람인지 — 등록번호(하이픈·대소문자 무시)로 비교 */
+export const sameId = (a: string, b: string) =>
+  a.replace(/[^0-9A-Za-z]/g, '').toUpperCase() === b.replace(/[^0-9A-Za-z]/g, '').toUpperCase()
+
+/**
+ * 해양경찰청 승선원변동신고 시스템과 같은 명부 검사 — 선장은 정확히 1명, 최대승선인원 이하
+ * 통과하면 null, 아니면 안내 문구
+ */
+export function checkCrewList(list: { role: string }[], maxCrew?: number) {
+  const captains = list.filter((m) => m.role === '선장').length
+  if (captains === 0) return '선장을 명부에 1명 넣어 주세요.'
+  if (captains > 1) return '선장은 1명만 넣을 수 있어요.'
+  if (maxCrew && list.length > maxCrew) return `최대승선인원(${maxCrew}명)을 넘었어요.`
+  return null
+}
+
 /** 010-****-5678 형식 마스킹 */
 export function maskPhone(phone: string) {
   const d = digitsOnly(phone)
