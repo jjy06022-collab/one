@@ -17,7 +17,8 @@ interface Props {
 
 /** 승선원 한 명 — 이니셜 원 + 이름 + 직책·국적 */
 export default function CrewCard({ member, onRemove, tag, action, muted }: Props) {
-  const birthYear = birthYearFromId(member.idNumber)
+  // 여권번호로 등록한 사람은 출생 연도를 알 수 없어 '여권 등록'으로 표시
+  const birthYear = member.idType === '여권번호' ? null : birthYearFromId(member.idNumber)
   return (
     <li className={`crew-row${muted ? ' is-muted' : ''}`}>
       <span className="crew-avatar" aria-hidden="true">
@@ -31,6 +32,7 @@ export default function CrewCard({ member, onRemove, tag, action, muted }: Props
         <span>
           {member.role} · {member.nationality}
           {birthYear && ` · ${birthYear}년생`}
+          {member.idType === '여권번호' && ' · 여권 등록'}
         </span>
       </div>
       {action}

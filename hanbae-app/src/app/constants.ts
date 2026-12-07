@@ -22,9 +22,9 @@ export const INITIAL_VESSEL: Vessel = {
 const SAMPLE_ADDRESS = '제주특별자치도 제주시 ○○로 12'
 
 export const INITIAL_CREW: CrewMember[] = [
-  { id: 'c1', name: '김○○', role: '선장', nationality: '한국', idNumber: '680412-1000000', address: SAMPLE_ADDRESS, phone: '010-1234-5678', licenseNo: '소형선박조종사 제○○호', aboard: true },
-  { id: 'c2', name: '박○○', role: '기관장', nationality: '한국', idNumber: '720903-1000000', address: '제주특별자치도 제주시 한림읍 ○○길 3', phone: '010-2345-6789', aboard: true },
-  { id: 'c3', name: '응우옌 ○○', role: '갑판원', nationality: '베트남', idNumber: '940125-5000000', address: '제주특별자치도 제주시 한림읍 ○○길 8', phone: '010-3456-7890', aboard: true },
+  { id: 'c1', name: '김○○', role: '선장', nationality: '한국', idType: '주민등록번호', idNumber: '680412-1000000', address: SAMPLE_ADDRESS, phone: '010-1234-5678', licenseNo: '소형선박조종사 제○○호', aboard: true },
+  { id: 'c2', name: '박○○', role: '기관장', nationality: '한국', idType: '주민등록번호', idNumber: '720903-1000000', address: '제주특별자치도 제주시 한림읍 ○○길 3', phone: '010-2345-6789', aboard: true },
+  { id: 'c3', name: '응우옌 ○○', role: '갑판원', nationality: '베트남', idType: '외국인등록번호', idNumber: '940125-5000000', address: '제주특별자치도 제주시 한림읍 ○○길 8', phone: '010-3456-7890', aboard: true },
 ]
 
 /** 플로우 패널에서 신고 중간 단계로 바로 갈 때 채우는 예시 선장 */

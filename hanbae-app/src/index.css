@@ -145,6 +145,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .field input:not([type='checkbox']):focus, .field select:focus { background-color: #fff; box-shadow: inset 0 0 0 2px var(--blue); }
 .field [aria-invalid='true'] { background-color: var(--red-soft) !important; box-shadow: inset 0 0 0 2px var(--red) !important; }
 .field-error { font-size: calc(13px * var(--text-scale)); font-weight: 500; color: var(--red); padding-left: 2px; }
+/* 본인 확인 완료 표시 · 확인이 끝나 잠긴 입력칸 */
+.verified { display: flex; align-items: center; gap: 8px; min-height: 56px; padding: 0 16px; border-radius: var(--r-input); background: var(--green-soft); color: var(--green); font-size: calc(16px * var(--text-scale)); font-weight: 700; }
+.field input[readonly], .field select:disabled { color: var(--text-2); background-color: var(--fill); cursor: default; opacity: 1; }
 .card .field input:not([type='checkbox']), .card .field select { background-color: #fff; }
 .device-gray .card .field input:not([type='checkbox']), .device-gray .card .field select { background-color: var(--fill); }
 

@@ -57,6 +57,8 @@ export interface Vessel {
   reportStatus: '정상' | '확인 필요'
 }
 
+export type IdType = '주민등록번호' | '외국인등록번호' | '여권번호'
+
 /** 승선원 명부 한 줄 */
 export interface CrewMember {
   id: string
@@ -64,7 +66,9 @@ export interface CrewMember {
   role: string
   /** 서식에는 없는 칸 — 주민등록번호/외국인등록번호 구분과 명단 표시에 사용 */
   nationality: string
-  /** 주민등록번호 또는 외국인등록번호 680412-1234567 */
+  /** 명부의 주민등록번호 칸에 적는 번호 종류 — 외국인등록증을 받기 전이면 여권번호 */
+  idType: IdType
+  /** 680412-1234567 (여권번호면 영문·숫자 그대로) */
   idNumber: string
   address: string
   phone?: string

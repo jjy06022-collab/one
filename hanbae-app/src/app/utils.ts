@@ -34,6 +34,16 @@ export function isValidPersonId(id: string) {
   return real && date.getTime() <= Date.now()
 }
 
+/** 여권번호 — 영문 대문자·숫자만, 최대 12자 */
+export const formatPassport = (value: string) => value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12)
+
+/** 나라마다 형식이 달라 6~12자 영문·숫자이고 숫자가 들어 있는지만 확인 */
+export const isValidPassport = (value: string) => /^[A-Z0-9]{6,12}$/.test(value) && /\d/.test(value)
+
+/** 여권번호 마스킹 — 앞 2자리와 끝 2자리만 */
+export const maskPassport = (value: string) =>
+  value.length < 6 ? value : `${value.slice(0, 2)}${'*'.repeat(value.length - 4)}${value.slice(-2)}`
+
 /** 680412-1****** 형식 마스킹 — 화면에는 뒷자리 첫 숫자까지만 */
 export function maskIdNumber(id: string) {
   const d = digitsOnly(id)
