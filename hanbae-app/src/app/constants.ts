@@ -3,6 +3,9 @@ import type { CrewMember, Report, ScreenId, TabId, Vessel } from './types'
 export const SERVICE_NAME = '한배'
 export const SLOGAN = '승선원 신고, 한 곳에서.'
 
+/** 앱 아이콘 (둥근 사각형·투명 모서리 PNG) */
+export const APP_ICON = '/hanbae_app_icon.png'
+
 export const INITIAL_VESSEL: Vessel = {
   name: '제주 ○○호',
   number: 'JJB-2024-001',

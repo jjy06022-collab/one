@@ -1,6 +1,6 @@
 import Button from '../components/Button'
 import Icon from '../components/Icon'
-import { REPORT_TYPE_LABEL } from '../app/constants'
+import { APP_ICON, REPORT_TYPE_LABEL } from '../app/constants'
 import type { AppStore } from '../app/store'
 
 export default function HomeScreen({ store }: { store: AppStore }) {
@@ -12,7 +12,7 @@ export default function HomeScreen({ store }: { store: AppStore }) {
   return (
     <div className="screen">
       <header className="home-header">
-        <img src="/hanbae_app_icon.svg" alt="한배" width={36} height={36} />
+        <img src={APP_ICON} alt="한배" width={36} height={36} />
       </header>
       <p className="home-greeting">
         {captain ? (

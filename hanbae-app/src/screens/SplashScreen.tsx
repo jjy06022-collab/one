@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import Button from '../components/Button'
-import { SERVICE_NAME, SLOGAN } from '../app/constants'
+import { APP_ICON, SERVICE_NAME, SLOGAN } from '../app/constants'
 
 /** 스플래시 모션은 앱을 처음 열었을 때 한 번만 재생 */
 let hasPlayed = false
@@ -25,7 +25,7 @@ export default function SplashScreen({ onStart }: { onStart: () => void }) {
       </div>
 
       <div className="splash-top">
-        <img className="splash-logo" src="/hanbae_app_icon.svg" alt="" width={60} height={60} />
+        <img className="splash-logo" src={APP_ICON} alt="" width={60} height={60} />
         <h1 className="splash-title">{SERVICE_NAME}</h1>
         <p className="splash-slogan">{SLOGAN}</p>
       </div>

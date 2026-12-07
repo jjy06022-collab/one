@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import Button from '../components/Button'
 import Field from '../components/Field'
+import { APP_ICON } from '../app/constants'
 import { formatPhone } from '../app/utils'
 import type { AppStore } from '../app/store'
 
@@ -19,7 +20,7 @@ export default function LoginScreen({ store }: { store: AppStore }) {
   return (
     <main className="screen auth">
       <div className="auth-brand">
-        <img src="/hanbae_app_icon.svg" alt="" width={56} height={56} />
+        <img src={APP_ICON} alt="" width={56} height={56} />
         <h1>로그인</h1>
         <p>등록된 선장 계정으로 로그인해 주세요.</p>
       </div>
