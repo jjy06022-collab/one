@@ -46,7 +46,7 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize }: Pr
       </header>
 
       <div className="home-body">
-        {/* 하늘 카드 — 주 출입항의 지금 하늘 + 승선 현황 */}
+        {/* 하늘 카드 — 선적항의 지금 하늘 + 승선 현황 */}
         <section
           className={`sky-card ink-${skyPhase === 'day' ? 'dark' : 'light'}`}
           aria-labelledby="hero-vessel"

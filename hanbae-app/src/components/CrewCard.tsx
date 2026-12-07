@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import Icon from './Icon'
+import { birthYearFromId } from '../app/utils'
 import type { CrewInput } from '../app/types'
 
 interface Props {
@@ -16,6 +17,7 @@ interface Props {
 
 /** 승선원 한 명 — 이니셜 원 + 이름 + 직책·국적 */
 export default function CrewCard({ member, onRemove, tag, action, muted }: Props) {
+  const birthYear = birthYearFromId(member.idNumber)
   return (
     <li className={`crew-row${muted ? ' is-muted' : ''}`}>
       <span className="crew-avatar" aria-hidden="true">
@@ -28,7 +30,7 @@ export default function CrewCard({ member, onRemove, tag, action, muted }: Props
         </strong>
         <span>
           {member.role} · {member.nationality}
-          {member.birthDate && ` · ${member.birthDate.slice(0, 4)}년생`}
+          {birthYear && ` · ${birthYear}년생`}
         </span>
       </div>
       {action}

@@ -12,25 +12,30 @@ export const INITIAL_VESSEL: Vessel = {
   port: '제주항',
   tonnage: '9.77t',
   fishery: '연안복합어업',
+  radio: 'VHF-DSC, V-Pass',
   avgFishingDays: 1,
+  owner: null,
   reportStatus: '정상',
 }
 
+/** 예시 데이터의 등록번호는 형식만 맞춘 가짜 번호 */
+const SAMPLE_ADDRESS = '제주특별자치도 제주시 ○○로 12'
+
 export const INITIAL_CREW: CrewMember[] = [
-  { id: 'c1', name: '김○○', role: '선장', nationality: '한국', birthDate: '1968.04.12', phone: '010-1234-5678', aboard: true },
-  { id: 'c2', name: '박○○', role: '기관장', nationality: '한국', birthDate: '1972.09.03', phone: '010-2345-6789', aboard: true },
-  { id: 'c3', name: '응우옌 ○○', role: '갑판원', nationality: '베트남', birthDate: '1994.01.25', phone: '010-3456-7890', aboard: true },
+  { id: 'c1', name: '김○○', role: '선장', nationality: '한국', idNumber: '680412-1000000', address: SAMPLE_ADDRESS, phone: '010-1234-5678', licenseNo: '소형선박조종사 제○○호', aboard: true },
+  { id: 'c2', name: '박○○', role: '기관장', nationality: '한국', idNumber: '720903-1000000', address: '제주특별자치도 제주시 한림읍 ○○길 3', phone: '010-2345-6789', aboard: true },
+  { id: 'c3', name: '응우옌 ○○', role: '갑판원', nationality: '베트남', idNumber: '940125-5000000', address: '제주특별자치도 제주시 한림읍 ○○길 8', phone: '010-3456-7890', aboard: true },
 ]
 
-/** 플로우 패널에서 신고 중간 단계로 바로 갈 때 채우는 예시 신고인 */
+/** 플로우 패널에서 신고 중간 단계로 바로 갈 때 채우는 예시 선장 */
 export const SAMPLE_CAPTAIN = {
   name: '김○○',
   phone: '010-1234-5678',
-  birthDate: '1968.04.12',
-  address: '제주특별자치도 제주시 ○○로 12',
+  idNumber: '680412-1000000',
+  address: SAMPLE_ADDRESS,
 } as const
 
-/** 조업 업종 — 수산업법의 연안어업 종류 + 구획어업 */
+/** 허가업종(면허업종) — 수산업법의 연안어업 종류 + 구획어업 */
 export const FISHERY_TYPES = [
   '연안복합어업',
   '연안자망어업',

@@ -16,29 +16,44 @@ export type TabId = 'home' | 'crew' | 'history' | 'notifications'
 
 /**
  * 신고 항목 근거: 「어선안전조업 및 어선원의 안전·보건 증진 등에 관한 법률 시행규칙」
- * 제3조(어선출입항신고서의 기재사항) — 신고인 인적사항, 승선원 명부, 어선의 제원, 평균조업일수 등.
- * 승선원 명부·신고인 인적사항의 세부 칸은 별지 제1호서식 원본 확인 전 잠정 항목.
+ * [별지 제1호서식] 어선출입항신고(확인)서, 승선원 명부 (해양수산부령 제802호, 2026. 7. 1. 시행)
+ * - 앞쪽: 어선 소유자 · 선장 (성명, 주민등록번호, 주소, 연락처), 어선의 제원, 평균조업일수
+ * - 뒤쪽 승선원 명부: 직책, 성명, 주민등록번호, 연락처, 주소, 면허 및 수첩 번호
+ * 주민등록번호는 서버 연동 전이라 앱 메모리에만 두고, 화면에는 마스킹해서 보여 줌.
  */
 
-/** 선장 = 신고인 */
+/** 선장 (로그인한 사용자) */
 export interface Captain {
   name: string
   phone: string
-  /** YYYY.MM.DD */
-  birthDate?: string
+  /** 주민등록번호 680412-1234567 */
+  idNumber?: string
   address?: string
+}
+
+/** 어선 소유자 — 개인이면 주민등록번호, 법인이면 법인 명칭·법인등록번호 */
+export interface Owner {
+  name: string
+  idNumber: string
+  address: string
+  phone: string
 }
 
 /** 어선의 제원 */
 export interface Vessel {
   name: string
   number: string
+  /** 선적항 */
   port: string
   tonnage: string
-  /** 조업 업종 */
+  /** 허가업종(면허업종) */
   fishery?: string
+  /** 무선설비 */
+  radio?: string
   /** 평균조업일수 (일) */
   avgFishingDays?: number
+  /** 어선 소유자 — null이면 선장과 같음 */
+  owner?: Owner | null
   reportStatus: '정상' | '확인 필요'
 }
 
@@ -47,15 +62,19 @@ export interface CrewMember {
   id: string
   name: string
   role: string
+  /** 서식에는 없는 칸 — 주민등록번호/외국인등록번호 구분과 명단 표시에 사용 */
   nationality: string
-  /** YYYY.MM.DD */
-  birthDate: string
+  /** 주민등록번호 또는 외국인등록번호 680412-1234567 */
+  idNumber: string
+  address: string
   phone?: string
+  /** 면허 및 수첩 번호 (해기사 면허·선원수첩) */
+  licenseNo?: string
   aboard: boolean
 }
 
 /** 승선원 입력값 (id·승선 여부 제외) */
-export type CrewInput = Pick<CrewMember, 'name' | 'role' | 'nationality' | 'birthDate' | 'phone'>
+export type CrewInput = Omit<CrewMember, 'id' | 'aboard'>
 
 export type ReportType = 'initial' | 'change'
 
@@ -106,7 +125,7 @@ export interface AppState {
   reports: Report[]
   lastSubmission: Submission | null
   notices: Notice[]
-  /** 신고 진행 단계 — 최초 등록(0: 신고인, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
+  /** 신고 진행 단계 — 최초 등록(0: 선장·소유자, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
   regStep: number
   /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */
   demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto' }

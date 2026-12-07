@@ -10,7 +10,9 @@ import type { CrewInput, CrewMember } from '../app/types'
 const STEPS = ['변동 선택', '확인'] as const
 
 /** 플로우 패널에서 2단계로 바로 올 때 쓰는 예시 변동 */
-const SAMPLE_ADDED: CrewInput[] = [{ name: '뜨란 ○○', role: '갑판원', nationality: '베트남', birthDate: '1996.07.18' }]
+const SAMPLE_ADDED: CrewInput[] = [
+  { name: '뜨란 ○○', role: '갑판원', nationality: '베트남', idNumber: '960718-5000000', address: '제주특별자치도 제주시 한림읍 ○○길 8' },
+]
 
 /**
  * 승선원 변동 신고 — ① 하선·재승선 표시 + 새 승선원 추가 → ② 확인 → 제출

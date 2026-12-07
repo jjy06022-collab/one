@@ -42,7 +42,7 @@ const FLOWS: FlowRow[] = [
     sequence: true,
     nodes: [
       { label: '홈', screen: 'home' },
-      { label: '① 신고인', screen: 'initialRegistration', step: 0 },
+      { label: '① 선장·소유자', screen: 'initialRegistration', step: 0 },
       { label: '② 어선 제원', screen: 'initialRegistration', step: 1 },
       { label: '③ 승선원 명부', screen: 'initialRegistration', step: 2 },
       { label: '④ 확인', screen: 'initialRegistration', step: 3 },

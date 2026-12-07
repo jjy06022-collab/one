@@ -34,7 +34,7 @@ export default function App() {
 
   const showNav = TAB_SCREENS.includes(state.screen)
 
-  // 홈 하늘: 주 출입항 기준 일출·일몰로 단계 결정 (플로우 패널에서 미리보기로 덮어쓸 수 있음)
+  // 홈 하늘: 선적항 기준 일출·일몰로 단계 결정 (플로우 패널에서 미리보기로 덮어쓸 수 있음)
   const now = useNow()
   const sunTimes = useMemo(() => getSunTimes(now, state.vessel.port), [now, state.vessel.port])
   const skyPhase: SkyPhase = state.demo.sky === 'auto' ? getSkyPhase(now, sunTimes) : state.demo.sky

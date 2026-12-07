@@ -138,7 +138,7 @@ function reducer(state: AppState, action: Action): AppState {
           vessel: action.vessel,
           crew: newCrew(action.crew),
         }),
-        // 신고인 정보는 다음 신고 때 미리 채우도록 선장 정보에 저장
+        // 선장 정보는 다음 신고 때 미리 채우도록 저장
         captain: { ...state.captain, ...action.reporter },
       }
     case 'submitCrewChange': {
