@@ -1,0 +1,150 @@
+/*
+ * 와이어프레임 단계 스타일 — 레이아웃·크기만 정의, 시각 디자인은 아직 적용하지 않음.
+ * 기준 기기: iPhone 15 Pro (393 × 852pt, 상단 안전영역 59pt, 하단 34pt)
+ */
+:root {
+  --device-w: 393px;
+  --device-h: 852px;
+  --safe-top: 59px;
+  --safe-bottom: 34px;
+  --nav-h: 56px;
+  --gap: 16px;
+  --pad: 20px;
+  --line: #c8c8c8;
+  --muted: #6b6b6b;
+  font-family: system-ui, -apple-system, 'Apple SD Gothic Neo', sans-serif;
+  color: #111;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: #e5e5e5; }
+h1, h2, p, dl, dd { margin: 0; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
+
+/* 기기 프레임 */
+.stage { min-height: 100dvh; display: grid; place-items: center; padding: 24px 0; }
+.device {
+  position: relative;
+  width: var(--device-w);
+  height: var(--device-h);
+  background: #fff;
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.status-bar { height: var(--safe-top); flex: none; }
+.viewport { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.home-indicator { height: var(--safe-bottom); flex: none; }
+
+/* 실제 휴대폰에서는 화면 전체 사용 */
+@media (max-width: 500px) {
+  .stage { padding: 0; }
+  .device { width: 100vw; height: 100dvh; border: 0; }
+  .status-bar { height: env(safe-area-inset-top, 0px); }
+  .home-indicator { height: env(safe-area-inset-bottom, 0px); }
+}
+
+/* 공통 화면 */
+.screen { flex: 1; display: flex; flex-direction: column; }
+.screen-body { flex: 1; padding: var(--pad); }
+.screen-footer { padding: var(--pad); display: grid; gap: 12px; }
+.stack { display: flex; flex-direction: column; gap: var(--gap); }
+.muted, .hint { color: var(--muted); font-size: 14px; }
+.hint { text-align: center; }
+
+.header {
+  display: grid;
+  grid-template-columns: 48px 1fr 48px;
+  align-items: center;
+  height: 52px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.header h1 { font-size: 17px; text-align: center; }
+.icon-btn, .icon-btn-spacer { width: 48px; height: 48px; }
+.icon-btn { border: 0; background: none; font-size: 20px; cursor: pointer; }
+
+/* 버튼 — 최소 높이 55px */
+.btn { min-height: 55px; width: 100%; border: 1px solid #000; cursor: pointer; }
+.btn-primary { background: #000; color: #fff; }
+.btn-secondary { background: #fff; }
+.btn-text { min-height: 48px; width: auto; border: 0; background: none; text-decoration: underline; padding: 0 8px; }
+
+/* 입력 */
+.form { display: flex; flex-direction: column; gap: var(--gap); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label { font-size: 14px; }
+.field input:not([type='checkbox']) { height: 53px; padding: 0 14px; border: 1px solid var(--line); background: #fff; }
+.field input[aria-invalid='true'] { border-color: #000; border-width: 2px; }
+.field-error { font-size: 13px; }
+.field-error::before { content: '! '; }
+.checkbox { display: flex; gap: 10px; align-items: flex-start; min-height: 48px; padding-top: 12px; font-size: 14px; cursor: pointer; }
+.checkbox input { width: 20px; height: 20px; margin: 0; flex: none; }
+
+/* 스플래시 */
+.splash { justify-content: space-between; }
+.splash-brand { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.splash-brand h1 { font-size: 32px; }
+
+/* 로그인 */
+.auth { padding: var(--pad); gap: 32px; }
+.auth-brand { display: flex; flex-direction: column; gap: 8px; padding-top: 24px; }
+.auth-brand h1 { font-size: 24px; }
+.auth-switch { display: flex; align-items: center; justify-content: center; gap: 4px; font-size: 14px; }
+
+/* 홈 */
+.home-header { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 var(--pad); }
+.card { border: 1px solid var(--line); padding: 16px; background: #fff; display: flex; flex-direction: column; gap: 12px; }
+.card h2 { font-size: 17px; }
+.rows { display: grid; gap: 8px; font-size: 14px; }
+.rows > div { display: flex; justify-content: space-between; gap: 12px; }
+.rows dt { color: var(--muted); }
+.action-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.action-card { min-height: 120px; text-align: left; cursor: pointer; justify-content: space-between; }
+.action-card span { font-size: 13px; color: var(--muted); }
+
+.stack-sm { display: flex; flex-direction: column; gap: 12px; }
+.section-title { font-size: 17px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.field select { height: 53px; padding: 0 14px; border: 1px solid var(--line); background: #fff; }
+.field select[aria-invalid='true'] { border-color: #000; border-width: 2px; }
+
+/* 단계 표시 */
+.stepper { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stepper-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; color: var(--muted); }
+.stepper-num { width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; }
+.stepper-item.is-current { color: #000; font-weight: 700; }
+.stepper-item.is-current .stepper-num { border: 2px solid #000; }
+.stepper-item.is-done .stepper-num { background: #000; color: #fff; border-color: #000; }
+
+/* 승선원 목록 */
+.crew-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.crew-row { display: flex; align-items: center; justify-content: space-between; min-height: 52px; border-top: 1px solid var(--line); }
+.crew-row:first-child { border-top: 0; }
+.crew-row > div { display: flex; flex-direction: column; gap: 2px; }
+
+/* 완료 */
+.complete-head { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; padding: 24px 0 8px; }
+.complete-head h1 { font-size: 22px; }
+.complete-check { width: 64px; height: 64px; display: grid; place-items: center; border: 2px solid #000; border-radius: 50%; font-size: 28px; }
+.badge { border: 1px solid #000; padding: 2px 10px; font-size: 13px; }
+
+/* 하단 내비게이션 */
+.bottom-nav { display: grid; grid-template-columns: repeat(4, 1fr); height: var(--nav-h); flex: none; border-top: 1px solid var(--line); }
+.bottom-nav-item { border: 0; background: none; font-size: 12px; min-height: 48px; cursor: pointer; }
+.bottom-nav-item[aria-current='page'] { font-weight: 700; text-decoration: underline; }
+
+/* 토스트 */
+.toast {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: calc(var(--safe-bottom) + var(--nav-h) + 12px);
+  padding: 14px 16px;
+  background: #222;
+  color: #fff;
+  font-size: 14px;
+}
+.toast-error::before { content: '! '; }
