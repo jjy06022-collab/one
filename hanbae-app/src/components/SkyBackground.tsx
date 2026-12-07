@@ -14,7 +14,7 @@ export default function SkyBackground({ phase }: { phase: SkyPhase }) {
         <div key={p} className={`sky-layer sky-layer-${p}${p === phase ? ' is-on' : ''}`} />
       ))}
 
-      <svg className="sky-scene" viewBox="0 0 393 560" preserveAspectRatio="xMidYMin slice">
+      <svg className="sky-scene" viewBox="0 0 360 240" preserveAspectRatio="xMidYMid slice">
         <defs>
           <radialGradient id="glow-sun">
             <stop offset="0" stopColor="#ffffff" stopOpacity="1" />
@@ -48,37 +48,37 @@ export default function SkyBackground({ phase }: { phase: SkyPhase }) {
 
         {/* 해 — 윤곽 없는 빛 덩어리, 단계마다 높이가 바뀌며 이동 */}
         <g className="scene-sun">
-          <circle className="sun-glow" r="170" fill="url(#glow-sun)" />
-          <circle className="sun-glow-warm" r="210" fill="url(#glow-warm)" />
-          <circle className="sun-core" r="22" filter="url(#blur-sm)" />
+          <circle className="sun-glow" r="130" fill="url(#glow-sun)" />
+          <circle className="sun-glow-warm" r="160" fill="url(#glow-warm)" />
+          <circle className="sun-core" r="18" filter="url(#blur-sm)" />
         </g>
 
         {/* 달 — 흐린 하늘 너머로 번진 달빛 */}
         <g className="scene-moon">
-          <circle r="120" fill="url(#glow-moon)" />
-          <circle r="13" fill="#f3f1e8" filter="url(#blur-sm)" opacity="0.85" />
+          <circle r="90" fill="url(#glow-moon)" />
+          <circle r="11" fill="#f3f1e8" filter="url(#blur-sm)" opacity="0.85" />
         </g>
 
         {/* 구름 덩어리 — 위는 빛 받는 면, 아래는 그늘 */}
         <g className="scene-clouds">
           <g className="cloud-drift d1">
             <g filter="url(#cloud-soft)">
-              <ellipse className="cloud-shade" cx="70" cy="226" rx="120" ry="34" />
-              <ellipse className="cloud-body" cx="60" cy="208" rx="112" ry="36" />
-              <ellipse className="cloud-body" cx="150" cy="196" rx="70" ry="26" />
+              <ellipse className="cloud-shade" cx="40" cy="196" rx="110" ry="26" />
+              <ellipse className="cloud-body" cx="30" cy="182" rx="104" ry="28" />
+              <ellipse className="cloud-body" cx="120" cy="174" rx="60" ry="20" />
             </g>
           </g>
           <g className="cloud-drift d2">
             <g filter="url(#cloud-soft)">
-              <ellipse className="cloud-shade" cx="330" cy="268" rx="130" ry="30" />
-              <ellipse className="cloud-body" cx="320" cy="252" rx="122" ry="32" />
-              <ellipse className="cloud-body" cx="226" cy="264" rx="66" ry="20" />
+              <ellipse className="cloud-shade" cx="300" cy="120" rx="100" ry="22" />
+              <ellipse className="cloud-body" cx="292" cy="108" rx="96" ry="24" />
+              <ellipse className="cloud-body" cx="214" cy="118" rx="50" ry="16" />
             </g>
           </g>
           <g className="cloud-drift d3">
             <g filter="url(#cloud-soft)">
-              <ellipse className="cloud-body cloud-thin" cx="300" cy="70" rx="110" ry="20" />
-              <ellipse className="cloud-body cloud-thin" cx="40" cy="380" rx="120" ry="26" />
+              <ellipse className="cloud-body cloud-thin" cx="250" cy="20" rx="100" ry="16" />
+              <ellipse className="cloud-body cloud-thin" cx="330" cy="236" rx="90" ry="18" />
             </g>
           </g>
         </g>

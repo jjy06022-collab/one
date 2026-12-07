@@ -29,7 +29,6 @@ export default function HistoryScreen({ store }: { store: AppStore }) {
                   <span className="receipt">접수번호 {r.receiptNo}</span>
                 </span>
                 <span className={`status-badge${r.status === '처리 완료' ? ' is-done' : ''}`}>
-                  {r.status === '처리 완료' && <Icon name="check" size={13} />}
                   {r.status}
                 </span>
               </li>

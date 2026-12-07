@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { useAppStore } from './store'
 import { getSkyPhase, getSunTimes, useNow, type SkyPhase } from './sky'
-import SkyBackground from '../components/SkyBackground'
 import { TAB_SCREENS } from './constants'
 import type { TabId } from './types'
 import BottomNav from '../components/BottomNav'
@@ -39,7 +38,6 @@ export default function App() {
   const now = useNow()
   const sunTimes = useMemo(() => getSunTimes(now, state.vessel.port), [now, state.vessel.port])
   const skyPhase: SkyPhase = state.demo.sky === 'auto' ? getSkyPhase(now, sunTimes) : state.demo.sky
-  const showSky = state.screen === 'home'
 
   function renderScreen() {
     switch (state.screen) {
@@ -76,13 +74,10 @@ export default function App() {
   return (
     <div className="stage">
       <div
-        className={`device${state.screen === 'splash' ? ' device-onboarding' : ''}${
-          showSky ? ` device-sky ink-${skyPhase === 'day' ? 'dark' : 'light'}` : ''
-        }`}
+        className={`device${state.screen === 'splash' ? ' device-onboarding' : ''}${showNav ? ' device-gray' : ''}`}
         style={{ '--text-scale': textScale.value } as CSSProperties}
         aria-label="iPhone 15 Pro 화면 393×852"
       >
-        {showSky && <SkyBackground phase={skyPhase} />}
         <div className="status-bar" aria-hidden="true" />
         <div className="viewport" ref={scrollRef}>
           {renderScreen()}

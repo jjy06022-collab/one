@@ -147,6 +147,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
         {step === 1 && (
           <>
+            <h2 className="section-title">함께 타는 승선원을 추가해 주세요</h2>
             <section className="card" aria-labelledby="added-title">
               <div className="card-head">
                 <h2 id="added-title">추가된 승선원</h2>
