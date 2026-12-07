@@ -1,4 +1,5 @@
 import Button from '../components/Button'
+import Icon from '../components/Icon'
 import { REPORT_TYPE_LABEL } from '../app/constants'
 import type { AppStore } from '../app/store'
 
@@ -20,7 +21,7 @@ export default function CompleteScreen({ store }: { store: AppStore }) {
       <div className="screen-body stack complete">
         <div className="complete-head">
           <span className="complete-check" aria-hidden="true">
-            ✓
+            <Icon name="check" size={44} />
           </span>
           <span className="badge">접수 완료</span>
           <h1>{REPORT_TYPE_LABEL[s.type]} 신고가 접수됐어요</h1>

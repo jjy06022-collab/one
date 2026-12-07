@@ -1,4 +1,5 @@
 import Button from '../components/Button'
+import Icon from '../components/Icon'
 import { REPORT_TYPE_LABEL } from '../app/constants'
 import type { AppStore } from '../app/store'
 
@@ -11,74 +12,89 @@ export default function HomeScreen({ store }: { store: AppStore }) {
   return (
     <div className="screen">
       <header className="home-header">
-        <img src="/hanbae_app_icon.svg" alt="한배" width={32} height={32} />
-        <p>{captain ? `${captain.name} 선장님, 안녕하세요.` : '안녕하세요.'}</p>
+        <img src="/hanbae_app_icon.svg" alt="한배" width={36} height={36} />
       </header>
+      <p className="home-greeting">
+        {captain ? (
+          <>
+            <strong>{captain.name}</strong> 선장님,
+          </>
+        ) : (
+          '선장님,'
+        )}
+        <br />
+        오늘도 안전한 출항 되세요.
+      </p>
 
       <main className="screen-body stack">
         {/* 어선 정보 */}
-        <section className="card" aria-labelledby="vessel-title">
-          <h2 id="vessel-title">{vessel.name}</h2>
-          <dl className="rows">
+        <section className="card vessel-card" aria-labelledby="vessel-title">
+          <div className="vessel-top">
+            <span className="icon-circle">
+              <Icon name="ship" />
+            </span>
             <div>
-              <dt>어선번호</dt>
-              <dd>{vessel.number}</dd>
+              <h2 id="vessel-title">{vessel.name}</h2>
+              <p>어선번호 {vessel.number}</p>
             </div>
-            <div>
-              <dt>주 출입항</dt>
-              <dd>{vessel.port}</dd>
-            </div>
-            <div>
-              <dt>현재 승선원</dt>
-              <dd>{aboardCount}명</dd>
-            </div>
-            <div>
-              <dt>총톤수</dt>
-              <dd>{vessel.tonnage}</dd>
-            </div>
-            <div>
-              <dt>신고 상태</dt>
-              <dd>{vessel.reportStatus}</dd>
-            </div>
-          </dl>
+          </div>
+          <p className="vessel-count">
+            <strong>{aboardCount}</strong>
+            <span>명 승선 중</span>
+          </p>
+          <ul className="chips" aria-label="어선 상태">
+            <li className="chip">{vessel.port}</li>
+            <li className="chip">{vessel.tonnage}</li>
+            <li className={`chip chip-dot ${vessel.reportStatus === '정상' ? 'chip-success' : ''}`}>
+              신고 상태 {vessel.reportStatus}
+            </li>
+          </ul>
         </section>
 
-        {/* 핵심 기능 두 가지 — 동일 비중 */}
+        {/* 핵심 기능 두 가지 — 같은 크기 */}
         <section className="action-grid" aria-label="신고하기">
-          <button type="button" className="card action-card" onClick={() => navigate('initialRegistration')}>
-            <strong>최초 승선원 등록</strong>
-            <span>어선과 승선원을 처음 등록해요</span>
+          <button type="button" className="action-card action-primary" onClick={() => navigate('initialRegistration')}>
+            <span className="icon-circle">
+              <Icon name="plus" />
+            </span>
+            <div>
+              <strong>최초 승선원 등록</strong>
+              <span>어선과 승선원을 처음 등록해요</span>
+            </div>
           </button>
-          <button type="button" className="card action-card" onClick={() => navigate('crewChange')}>
-            <strong>승선원 변동 신고</strong>
-            <span>승선·하선 변경을 신고해요</span>
+          <button type="button" className="action-card action-secondary" onClick={() => navigate('crewChange')}>
+            <span className="icon-circle">
+              <Icon name="swap" />
+            </span>
+            <div>
+              <strong>승선원 변동 신고</strong>
+              <span>승선·하선 변경을 신고해요</span>
+            </div>
           </button>
         </section>
 
         {/* 최근 신고 */}
-        <section className="card" aria-labelledby="recent-title">
-          <h2 id="recent-title">최근 신고</h2>
+        <section className="card report-card" aria-labelledby="recent-title">
+          <div className="card-head">
+            <h2 id="recent-title">최근 신고</h2>
+            {recent && <span className="chip chip-blue">{REPORT_TYPE_LABEL[recent.type]}</span>}
+          </div>
           {recent ? (
-            <dl className="rows">
-              <div>
-                <dt>신고 유형</dt>
-                <dd>{REPORT_TYPE_LABEL[recent.type]}</dd>
-              </div>
-              <div>
-                <dt>신고 날짜</dt>
-                <dd>{recent.date}</dd>
-              </div>
-              <div>
-                <dt>내용</dt>
-                <dd>{recent.summary}</dd>
-              </div>
-              <div>
-                <dt>처리 상태</dt>
-                <dd>{recent.status}</dd>
-              </div>
-            </dl>
+            <>
+              <p className="report-summary">{recent.summary}</p>
+              <dl className="rows">
+                <div>
+                  <dt>신고 날짜</dt>
+                  <dd>{recent.date}</dd>
+                </div>
+                <div>
+                  <dt>처리 상태</dt>
+                  <dd>{recent.status}</dd>
+                </div>
+              </dl>
+            </>
           ) : (
-            <p className="muted">아직 신고 내역이 없어요.</p>
+            <p className="empty">아직 신고 내역이 없어요.</p>
           )}
           <Button variant="secondary" onClick={() => navigate('history')}>
             신고 이력 보기

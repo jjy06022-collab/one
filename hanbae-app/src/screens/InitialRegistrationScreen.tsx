@@ -4,6 +4,8 @@ import Button from '../components/Button'
 import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
 import Stepper from '../components/Stepper'
+import CrewCard from '../components/CrewCard'
+import Icon from '../components/Icon'
 import { CREW_ROLES, NATIONALITIES, PORTS } from '../app/constants'
 import type { AppStore } from '../app/store'
 import type { CrewInput } from '../app/types'
@@ -172,28 +174,16 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
         {step === 1 && (
           <>
             <section className="card" aria-labelledby="added-title">
-              <h2 id="added-title">추가된 승선원 {crew.length}명</h2>
+              <div className="card-head">
+                <h2 id="added-title">추가된 승선원</h2>
+                <span className="chip chip-blue">{crew.length}명</span>
+              </div>
               {crew.length === 0 ? (
-                <p className="muted">아직 추가된 승선원이 없어요.</p>
+                <p className="empty">아직 추가된 승선원이 없어요.</p>
               ) : (
                 <ul className="crew-list">
                   {crew.map((m, i) => (
-                    <li key={`${m.name}-${i}`} className="crew-row">
-                      <div>
-                        <strong>{m.name}</strong>
-                        <span className="muted">
-                          {m.role} · {m.nationality}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        className="icon-btn"
-                        aria-label={`${m.name} 삭제`}
-                        onClick={() => removeCrew(i)}
-                      >
-                        ✕
-                      </button>
-                    </li>
+                    <CrewCard key={`${m.name}-${i}`} member={m} onRemove={() => removeCrew(i)} />
                   ))}
                 </ul>
               )}
@@ -225,6 +215,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
                 onChange={(e) => setDraftField('nationality', e.target.value)}
               />
               <Button type="submit" variant="secondary">
+                <Icon name="plus" size={20} />
                 승선원 추가
               </Button>
             </form>
@@ -256,14 +247,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
               <h2 id="names-title">승선원 명단</h2>
               <ul className="crew-list">
                 {crew.map((m, i) => (
-                  <li key={`${m.name}-${i}`} className="crew-row">
-                    <div>
-                      <strong>{m.name}</strong>
-                      <span className="muted">
-                        {m.role} · {m.nationality}
-                      </span>
-                    </div>
-                  </li>
+                  <CrewCard key={`${m.name}-${i}`} member={m} />
                 ))}
               </ul>
             </section>
