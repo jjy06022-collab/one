@@ -28,6 +28,7 @@ export default function CrewCard({ member, onRemove, tag, action, muted }: Props
         </strong>
         <span>
           {member.role} · {member.nationality}
+          {member.birthDate && ` · ${member.birthDate.slice(0, 4)}년생`}
         </span>
       </div>
       {action}

@@ -5,7 +5,7 @@ import { SKY_PHASE_LABEL, type SkyPhase } from '../app/sky'
 interface FlowNode {
   label: string
   screen: ScreenId
-  /** 신고 단계 (최초 등록 0~2, 변동 신고 0~1) */
+  /** 신고 단계 (최초 등록 0~3, 변동 신고 0~1) */
   step?: number
   /** 아직 구현 전인 화면 */
   pending?: boolean
@@ -42,9 +42,10 @@ const FLOWS: FlowRow[] = [
     sequence: true,
     nodes: [
       { label: '홈', screen: 'home' },
-      { label: '① 어선 정보', screen: 'initialRegistration', step: 0 },
-      { label: '② 승선원 등록', screen: 'initialRegistration', step: 1 },
-      { label: '③ 확인', screen: 'initialRegistration', step: 2 },
+      { label: '① 신고인', screen: 'initialRegistration', step: 0 },
+      { label: '② 어선 제원', screen: 'initialRegistration', step: 1 },
+      { label: '③ 승선원 명부', screen: 'initialRegistration', step: 2 },
+      { label: '④ 확인', screen: 'initialRegistration', step: 3 },
       { label: '신고 완료', screen: 'complete' },
     ],
   },
