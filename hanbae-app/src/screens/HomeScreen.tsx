@@ -69,6 +69,18 @@ export default function HomeScreen({ store, skyPhase, sunTimes }: Props) {
       </section>
 
       <main className="home-sheet">
+        {/* 해상 사고 긴급신고 — 누르면 기기 전화 화면에서 122 발신 확인 */}
+        <a className="emergency-call" href="tel:122" aria-label="해양경찰 긴급신고 122에 전화하기">
+          <span className="emergency-icon">
+            <Icon name="phone" size={20} />
+          </span>
+          <span className="emergency-text">
+            <strong>해양경찰 긴급신고</strong>
+            <span>해상 사고·조난 시 바로 전화</span>
+          </span>
+          <span className="emergency-number">122</span>
+        </a>
+
         {/* 핵심 기능 두 가지 — 같은 형태·같은 크기 */}
         <section aria-labelledby="actions-title">
           <h2 id="actions-title" className="sheet-title">
