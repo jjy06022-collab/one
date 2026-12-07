@@ -17,6 +17,7 @@ import HistoryScreen from '../screens/HistoryScreen'
 import NotificationsScreen from '../screens/NotificationsScreen'
 import FlowPanel from '../demo/FlowPanel'
 import TextSizeSheet from '../components/TextSizeSheet'
+import EmergencySheet from '../components/EmergencySheet'
 import { useTextScale } from './textScale'
 
 export default function App() {
@@ -26,6 +27,8 @@ export default function App() {
   const textScale = useTextScale()
   const [textSizeOpen, setTextSizeOpen] = useState(false)
   const closeTextSize = useCallback(() => setTextSizeOpen(false), [])
+  const [emergencyOpen, setEmergencyOpen] = useState(false)
+  const closeEmergency = useCallback(() => setEmergencyOpen(false), [])
 
   // 화면 이동 시 항상 맨 위로
   useEffect(() => {
@@ -54,6 +57,7 @@ export default function App() {
             skyPhase={skyPhase}
             sunTimes={sunTimes}
             onTextSize={() => setTextSizeOpen(true)}
+            onEmergency={() => setEmergencyOpen(true)}
           />
         )
       case 'initialRegistration':
@@ -94,6 +98,7 @@ export default function App() {
         {textSizeOpen && (
           <TextSizeSheet value={textScale.id} onChange={textScale.change} onClose={closeTextSize} />
         )}
+        {emergencyOpen && <EmergencySheet onClose={closeEmergency} />}
       </div>
       <FlowPanel
         screen={state.screen}

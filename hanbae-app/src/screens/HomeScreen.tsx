@@ -10,6 +10,8 @@ interface Props {
   sunTimes: SunTimes
   /** 글씨 크기 시트 열기 */
   onTextSize: () => void
+  /** 122 긴급신고 시트 열기 */
+  onEmergency: () => void
 }
 
 const SKY_ICON = { dawn: 'sunrise', day: 'sun', sunset: 'sunset', night: 'moon' } as const
@@ -24,7 +26,7 @@ const GREETING: Record<SkyPhase, string> = {
  * 홈 — 회색 바탕 위 카드 묶음.
  * 맨 위 하늘 카드(시간대별 하늘 + 승선 현황) → 긴급신고 → 신고하기 → 최근 신고
  */
-export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize }: Props) {
+export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEmergency }: Props) {
   const { state, navigate } = store
   const { vessel, crew, reports, captain } = state
   const aboardCount = crew.filter((m) => m.aboard).length
@@ -80,8 +82,8 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize }: Pr
           </div>
         </section>
 
-        {/* 해상 사고 긴급신고 — 누르면 기기 전화 화면에서 122 발신 확인 */}
-        <a className="emergency-call" href="tel:122" aria-label="해양경찰 긴급신고 122에 전화하기">
+        {/* 해상 사고 긴급신고 — 누르면 122 전화 버튼과 전파가 안 닿을 때 안내가 있는 시트가 열림 */}
+        <button type="button" className="emergency-call" onClick={onEmergency} aria-label="해양경찰 긴급신고 122 열기">
           <span className="emergency-icon">
             <Icon name="phone" size={20} />
           </span>
@@ -90,7 +92,7 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize }: Pr
             <span>해상 사고·조난 시 바로 전화</span>
           </span>
           <span className="emergency-number">122</span>
-        </a>
+        </button>
 
         {/* 핵심 기능 두 가지 — 같은 형태·같은 크기 */}
         <section className="card" aria-labelledby="actions-title">
