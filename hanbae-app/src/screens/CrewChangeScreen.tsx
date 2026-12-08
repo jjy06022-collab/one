@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import Button from '../components/Button'
 import OfflineNote from '../components/OfflineNote'
+import ConsentCheck from '../components/ConsentCheck'
 import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
 import Stepper from '../components/Stepper'
@@ -37,6 +38,8 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
     return last ? [last.id] : []
   })
   const [added, setAdded] = useState<CrewInput[]>(() => (prefill ? SAMPLE_ADDED : []))
+  /** 새로 타는 사람의 개인정보 동의 확인 */
+  const [consent, setConsent] = useState(false)
   // 하선 사유 (승선원 id → 사유) — 예시로 바로 올 때는 계약 만료
   const [reasons, setReasons] = useState<Record<string, DisembarkReason>>(() =>
     prefill && toggled[0] ? { [toggled[0]]: '계약 만료' } : {},
@@ -300,9 +303,16 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
               </section>
             )}
 
+            {added.length > 0 && <ConsentCheck count={added.length} checked={consent} onChange={setConsent} />}
             {store.holdChange && <OfflineNote reason={store.holdChange} />}
             <div className="stack-sm">
-              <Button onClick={() => submitCrewChange(change)}>
+              <Button
+                onClick={() =>
+                  added.length > 0 && !consent
+                    ? showToast('새 승선원 개인정보 동의를 확인해 주세요.', 'error')
+                    : submitCrewChange(change)
+                }
+              >
                 {store.holdChange ? '휴대폰에 보관하기' : '변동 신고 제출'}
               </Button>
               <Button variant="secondary" onClick={() => goTo(0)}>

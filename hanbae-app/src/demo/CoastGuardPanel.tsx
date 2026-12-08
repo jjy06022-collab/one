@@ -69,7 +69,7 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
         </h2>
         <p>
           한배는 해경 시스템을 대신하지 않아요. 선장이 낸 명부와 출항 전 확인 결과를 해경이 사고 때 바로 꺼내 볼 수 있게
-          이어 줘요. 위 목업에서 출항·입항·신고하면 <strong>{state.vessel.name}</strong>에 바로 반영돼요.
+          이어 줘요. <strong>위치는 V-Pass(어선위치발신장치), 명부는 한배</strong> — 해경이 이미 쓰는 시스템에 사람 정보를 더하는 방식이에요. 위 목업에서 출항·입항·신고하면 <strong>{state.vessel.name}</strong>에 바로 반영돼요.
         </p>
       </header>
 
@@ -127,6 +127,10 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
             <div>
               <dt>운항</dt>
               <dd>{selected.since ? `출항 중 · ${selected.since} 출항` : '정박 중'}</dd>
+            </div>
+            <div>
+              <dt>위치</dt>
+              <dd>{selected.since ? 'V-Pass로 수신 중' : selected.port}</dd>
             </div>
             <div>
               <dt>신고 명부</dt>

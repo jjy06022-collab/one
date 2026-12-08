@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 // 단계(step)는 store에서 관리 — 사용자 플로우 패널이 현재 단계를 알 수 있도록
 import Button from '../components/Button'
 import OfflineNote from '../components/OfflineNote'
+import ConsentCheck from '../components/ConsentCheck'
 import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
 import Stepper from '../components/Stepper'
@@ -174,7 +175,10 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
   const trimPerson = (p: PersonForm): PersonForm => ({ ...p, name: p.name.trim(), address: p.address.trim() })
 
+  const [consent, setConsent] = useState(false)
+
   function submit() {
+    if (!consent) return showToast('승선원 개인정보 동의를 확인해 주세요.', 'error')
     submitInitialRegistration(
       {
         ...state.vessel,
@@ -454,6 +458,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
               </ul>
             </section>
 
+            <ConsentCheck count={crew.length} checked={consent} onChange={setConsent} />
             {store.holdInitial && <OfflineNote reason={store.holdInitial} />}
             <Button onClick={submit}>{store.holdInitial ? '휴대폰에 보관하기' : '최초 승선원 등록 제출'}</Button>
           </>
