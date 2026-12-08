@@ -17,6 +17,8 @@ import HistoryScreen from '../screens/HistoryScreen'
 import NotificationsScreen from '../screens/NotificationsScreen'
 import FlowPanel from '../demo/FlowPanel'
 import DataPanel from '../demo/DataPanel'
+import ComparePanel from '../demo/ComparePanel'
+import DepartureCheckScreen from '../screens/DepartureCheckScreen'
 import TextSizeSheet from '../components/TextSizeSheet'
 import EmergencySheet from '../components/EmergencySheet'
 import { useTextScale } from './textScale'
@@ -73,6 +75,8 @@ export default function App() {
         return <HistoryScreen store={store} />
       case 'notifications':
         return <NotificationsScreen store={store} />
+      case 'departureCheck':
+        return <DepartureCheckScreen key={state.demo.key} store={store} />
     }
   }
 
@@ -115,6 +119,7 @@ export default function App() {
           if (state.screen !== 'home') store.jumpTo('home')
         }}
       />
+      <ComparePanel />
       <DataPanel state={state} />
     </div>
   )

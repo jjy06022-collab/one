@@ -23,6 +23,8 @@ export const SAMPLE_STATS = {
   delays: [1420, 96, 58, 41, 17],
   /** 보관했다가 보낸 신고 212건의 지연 시간 합 (분) */
   delayedMinutes: 18780,
+  /** 출항 전 승선 확인 — 명부와 일치 / 불일치 발견(변동 신고로 고친 뒤 출항) */
+  checks: { matched: 2766, mismatched: 74 },
 }
 
 /** 지연 구간 — SAMPLE_STATS.delays와 같은 순서 */

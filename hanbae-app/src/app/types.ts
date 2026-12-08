@@ -11,6 +11,7 @@ export type ScreenId =
   | 'crew'
   | 'history'
   | 'notifications'
+  | 'departureCheck'
 
 export type TabId = 'home' | 'crew' | 'history' | 'notifications'
 
@@ -120,6 +121,31 @@ export interface Report {
   queuedAt?: number
   /** 실제로 보낸 시각 (ms) */
   sentAt?: number
+  /** 전송 대기인 이유 */
+  holdReason?: HoldReason
+}
+
+/** 신고를 바로 못 보내는 이유 — signal: 전파 없음, sea: 출항 중(변동 신고는 입항 뒤에만 받음) */
+export type HoldReason = 'signal' | 'sea'
+
+/** 출항·입항 상태 */
+export interface Voyage {
+  status: 'port' | 'sea'
+  /** 출항 시각 HH:MM */
+  since?: string
+  /** 출항 전 확인한 인원 */
+  crewCount?: number
+}
+
+/** 출항 전 승선 확인 기록 — 명부(신고한 인원)와 실제 인원이 같았는지 */
+export interface DepartureCheck {
+  date: string
+  roster: number
+  /** 명부 중 실제로 탄 인원 */
+  confirmed: number
+  /** 명부에 없는 사람이 탔는지 */
+  extra: boolean
+  matched: boolean
 }
 
 /**
@@ -151,6 +177,7 @@ export interface Submission {
   vesselName: string
   crewCount: number
   status: Report['status']
+  holdReason?: HoldReason
 }
 
 export interface Toast {
@@ -172,6 +199,12 @@ export interface AppState {
   notices: Notice[]
   /** 하선 기록 — 기관용 데이터 패널에서 집계 */
   disembarks: DisembarkRecord[]
+  /** 출항·입항 상태 */
+  voyage: Voyage
+  /** 출항 전 승선 확인 기록 */
+  checks: DepartureCheck[]
+  /** 출항 전 확인에서 안 탄 사람 — 변동 신고 화면에서 하선으로 미리 표시 */
+  changeDraft: string[]
   /** 신고 진행 단계 — 최초 등록(0: 선장·소유자, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
   regStep: number
   /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */

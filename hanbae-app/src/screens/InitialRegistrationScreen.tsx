@@ -454,8 +454,8 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
               </ul>
             </section>
 
-            {!store.online && <OfflineNote />}
-            <Button onClick={submit}>{store.online ? '최초 승선원 등록 제출' : '휴대폰에 보관하기'}</Button>
+            {store.holdInitial && <OfflineNote reason={store.holdInitial} />}
+            <Button onClick={submit}>{store.holdInitial ? '휴대폰에 보관하기' : '최초 승선원 등록 제출'}</Button>
           </>
         )}
       </div>

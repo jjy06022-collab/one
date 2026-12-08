@@ -30,7 +30,9 @@ export default function CompleteScreen({ store }: { store: AppStore }) {
           <h1>{waiting ? '신고를 휴대폰에 보관했어요' : `${REPORT_TITLE[s.type]} 접수됐어요`}</h1>
           <p className="muted">
             {waiting
-              ? '지금은 전파가 없어요. 전파가 잡히면 자동으로 보내고 알림으로 알려드릴게요.'
+              ? s.holdReason === 'sea'
+                ? '출항 중에는 변동 신고를 받지 않아요. 입항하면 자동으로 보내고 알림으로 알려드릴게요.'
+                : '지금은 전파가 없어요. 전파가 잡히면 자동으로 보내고 알림으로 알려드릴게요.'
               : '처리 결과는 알림으로 알려드릴게요.'}
           </p>
         </div>

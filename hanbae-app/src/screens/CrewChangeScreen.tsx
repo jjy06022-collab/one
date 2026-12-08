@@ -30,6 +30,8 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
   const prefill = state.demo.prefill
 
   const [toggled, setToggled] = useState<string[]>(() => {
+    // 출항 전 확인에서 안 탄 사람은 하선으로 미리 표시
+    if (state.changeDraft.length) return state.changeDraft
     if (!prefill) return []
     const last = state.crew.filter((m) => m.aboard).at(-1)
     return last ? [last.id] : []
@@ -116,6 +118,11 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
         {step === 0 && (
           <>
             <h2 className="section-title">누가 타고 내리나요?</h2>
+            {state.changeDraft.length > 0 && (
+              <p className="offline-note" role="note">
+                출항 전 확인에서 안 탄 사람을 하선으로 표시해 두었어요. 명부에 없는 사람이 탔다면 아래에서 추가해 주세요.
+              </p>
+            )}
 
             <section className="card" aria-labelledby="current-title">
               <div className="card-head">
@@ -293,10 +300,10 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
               </section>
             )}
 
-            {!store.online && <OfflineNote />}
+            {store.holdChange && <OfflineNote reason={store.holdChange} />}
             <div className="stack-sm">
               <Button onClick={() => submitCrewChange(change)}>
-                {store.online ? '변동 신고 제출' : '휴대폰에 보관하기'}
+                {store.holdChange ? '휴대폰에 보관하기' : '변동 신고 제출'}
               </Button>
               <Button variant="secondary" onClick={() => goTo(0)}>
                 변동 내용 수정하기

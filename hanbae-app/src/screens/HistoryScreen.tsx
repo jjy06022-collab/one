@@ -28,7 +28,11 @@ export default function HistoryScreen({ store }: { store: AppStore }) {
                     {REPORT_TYPE_LABEL[r.type]} · {r.date}
                   </span>
                   <span className="receipt">
-                    {r.status === '전송 대기' ? '전파가 잡히면 자동으로 보내요' : `접수번호 ${r.receiptNo}`}
+                    {r.status === '전송 대기'
+                      ? r.holdReason === 'sea'
+                        ? '입항하면 자동으로 보내요'
+                        : '전파가 잡히면 자동으로 보내요'
+                      : `접수번호 ${r.receiptNo}`}
                   </span>
                 </span>
                 <span className={`status-badge${STATUS_TONE[r.status]}`}>

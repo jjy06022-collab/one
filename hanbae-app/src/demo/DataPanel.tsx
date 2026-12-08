@@ -87,6 +87,15 @@ export default function DataPanel({ state }: { state: AppState }) {
   const delayedCount = delayRows.slice(1).reduce((s, r) => s + r.value, 0)
   const avgDelay = (SAMPLE_STATS.delayedMinutes + liveDelayedMinutes) / (delayedCount || 1)
 
+  // 출항 전 승선 확인
+  const liveMatched = state.checks.filter((c) => c.matched).length
+  const liveMismatched = state.checks.length - liveMatched
+  const checkRows: Row[] = [
+    { label: '명부와 일치', value: SAMPLE_STATS.checks.matched + liveMatched, live: liveMatched },
+    { label: '불일치 발견', value: SAMPLE_STATS.checks.mismatched + liveMismatched, live: liveMismatched },
+  ]
+  const checkTotal = checkRows[0].value + checkRows[1].value
+
   return (
     <section className="data" aria-labelledby="data-title">
       <header className="data-head">
@@ -105,6 +114,13 @@ export default function DataPanel({ state }: { state: AppState }) {
           <dt>접수된 신고</dt>
           <dd>{(SAMPLE_STATS.reports + liveSent.length).toLocaleString()}건</dd>
           <small>{liveWaiting > 0 ? `전송 대기 ${liveWaiting}건은 보낸 뒤에 더해져요` : '최초 등록 + 변동 신고'}</small>
+        </div>
+        <div className="data-kpi">
+          <dt>출항 전 바로잡은 불일치</dt>
+          <dd>{checkRows[1].value.toLocaleString()}건</dd>
+          <small>
+            출항 전 확인 {checkTotal.toLocaleString()}번 중 {((checkRows[1].value / checkTotal) * 100).toFixed(1)}%
+          </small>
         </div>
         <div className="data-kpi">
           <dt>외국인 선원 비율</dt>
@@ -128,6 +144,16 @@ export default function DataPanel({ state }: { state: AppState }) {
       </dl>
 
       <div className="data-grid">
+        <section className="data-block" aria-labelledby="data-check">
+          <h3 id="data-check">출항 전 승선 확인 결과</h3>
+          <p>명부(신고한 인원)와 실제로 탄 사람이 같았는지</p>
+          <Bars rows={checkRows} unit="번" />
+          <p className="data-use">
+            <strong>활용</strong> 불일치가 잦은 어선·업종을 골라 점검하고, 사고 때 명부를 믿을 수 있는지 판단하는 근거가
+            돼요. 신고 8명·실제 11명 같은 일을 출항 전에 막아요.
+          </p>
+        </section>
+
         <section className="data-block" aria-labelledby="data-reason">
           <h3 id="data-reason">하선 사유</h3>
           <p>변동 신고 때 선장이 고른 사유 · 해경 서식에는 없는 칸</p>

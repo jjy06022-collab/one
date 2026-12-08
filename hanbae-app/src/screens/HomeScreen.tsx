@@ -27,7 +27,9 @@ const GREETING: Record<SkyPhase, string> = {
  * 맨 위 하늘 카드(시간대별 하늘 + 승선 현황) → 긴급신고 → 신고하기 → 최근 신고
  */
 export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEmergency }: Props) {
-  const { state, navigate, online, waitingCount } = store
+  const { state, navigate, online, waitingCount, sendableCount, arrive } = store
+  const { voyage } = state
+  const sending = sendableCount > 0
   const { vessel, crew, reports, captain } = state
   const aboardCount = crew.filter((m) => m.aboard).length
   const recent = reports[0]
@@ -98,18 +100,56 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
         {(!online || waitingCount > 0) && (
           <section className="signal-card" aria-live="polite">
             <span className="signal-icon">
-              <Icon name={online ? 'wait' : 'nosignal'} size={20} />
+              <Icon name={sending ? 'wait' : !online ? 'nosignal' : 'ship'} size={20} />
             </span>
             <span className="signal-text">
               <strong>
                 {waitingCount > 0 ? `보낼 신고 ${waitingCount}건 보관 중` : '지금은 전파가 없어요'}
               </strong>
               <span>
-                {online ? '전파가 잡혀서 보내는 중이에요…' : '신고는 그대로 하세요. 전파가 잡히면 자동으로 보내요.'}
+                {sending
+                  ? '보내는 중이에요…'
+                  : !online
+                    ? '신고는 그대로 하세요. 전파가 잡히면 자동으로 보내요.'
+                    : '출항 중이라 입항하면 자동으로 보내요.'}
               </span>
             </span>
           </section>
         )}
+
+        {/* 출항·입항 — 출항 전에 명부와 실제 인원이 같은지 확인 */}
+        <section className="card" aria-labelledby="voyage-title">
+          <h2 id="voyage-title" className="card-title">
+            출항·입항
+          </h2>
+          <div className="action-list">
+            {voyage.status === 'port' ? (
+              <button type="button" className="action-row" onClick={() => navigate('departureCheck')}>
+                <span className="action-icon tone-blue">
+                  <Icon name="ship" />
+                </span>
+                <span className="action-text">
+                  <strong>출항 전 승선 확인</strong>
+                  <span>명부대로 탔는지 확인하고 출항해요</span>
+                </span>
+                <Icon name="chevron" size={20} />
+              </button>
+            ) : (
+              <div className="report-row">
+                <span className="action-icon tone-teal">
+                  <Icon name="ship" />
+                </span>
+                <span className="action-text">
+                  <strong>출항 중 · {voyage.since} 출항</strong>
+                  <span>출항 전 {voyage.crewCount}명 확인 완료</span>
+                </span>
+                <button type="button" className="toggle-btn" onClick={arrive}>
+                  입항
+                </button>
+              </div>
+            )}
+          </div>
+        </section>
 
         {/* 핵심 기능 두 가지 — 같은 형태·같은 크기 */}
         <section className="card" aria-labelledby="actions-title">

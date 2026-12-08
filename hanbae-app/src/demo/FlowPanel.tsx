@@ -60,6 +60,15 @@ const FLOWS: FlowRow[] = [
     ],
   },
   {
+    title: '출항 전 승선 확인',
+    sequence: true,
+    nodes: [
+      { label: '홈', screen: 'home' },
+      { label: '명부·실제 인원 확인', screen: 'departureCheck' },
+      { label: '출항 (홈)', screen: 'home' },
+    ],
+  },
+  {
     title: '하단 메뉴',
     nodes: [
       { label: '홈', screen: 'home' },
