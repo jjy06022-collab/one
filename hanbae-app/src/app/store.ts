@@ -249,7 +249,7 @@ function reducer(state: AppState, action: Action): AppState {
           {
             id: `n${state.notices.length + 1}`,
             title: '출항 전 승선 확인을 마쳤어요',
-            body: `명부 ${action.crewCount}명과 실제 인원이 같아요 · ${since} 출항`,
+            body: `명부 ${action.crewCount}명과 실제 인원이 같아요 · ${since} 출항 · 확인 결과는 해경 명부에도 표시돼요`,
             date: formatDate(action.date),
             read: false,
           },

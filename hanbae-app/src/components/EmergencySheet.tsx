@@ -1,13 +1,24 @@
 import { useEffect, useRef } from 'react'
 import Button from './Button'
 import Icon from './Icon'
+import type { Voyage } from '../app/types'
 
 /**
  * 해양경찰 긴급신고 — 홈의 122 카드를 누르면 아래에서 올라오는 시트
  * 122 전화 버튼 + 휴대폰 전파가 안 닿는 먼바다에서 쓸 선박 장비 안내
  * (VHF 16번은 국제 조난·안전 호출 채널, V-Pass는 어선위치발신장치의 구조 요청 버튼)
  */
-export default function EmergencySheet({ onClose }: { onClose: () => void }) {
+export default function EmergencySheet({
+  vesselName,
+  crewCount,
+  voyage,
+  onClose,
+}: {
+  vesselName: string
+  crewCount: number
+  voyage: Voyage
+  onClose: () => void
+}) {
   const sheetRef = useRef<HTMLDivElement>(null)
 
   // 열릴 때 전화 버튼으로 초점, 닫힐 때 원래 카드로 복귀, Esc로 닫기
@@ -37,6 +48,20 @@ export default function EmergencySheet({ onClose }: { onClose: () => void }) {
           <Icon name="phone" size={22} />
           122에 전화하기
         </a>
+
+        {/* 해경과 함께 쓰기 — 해경은 한배로 받은 명부를 이미 보고 있음 */}
+        <section className="sheet-known" aria-labelledby="known-title">
+          <h3 id="known-title">해경이 이미 아는 정보</h3>
+          <p>
+            <strong>
+              {vesselName} · 승선 {crewCount}명 명부
+            </strong>
+            {voyage.status === 'sea'
+              ? ` · ${voyage.since} 출항 전 확인 완료`
+              : ' · 정박 중'}
+          </p>
+          <span>전화로 인원·이름을 하나하나 말하지 않아도, 해경이 한배 명부로 바로 확인해요.</span>
+        </section>
 
         <section className="sheet-guide" aria-labelledby="no-signal-title">
           <h3 id="no-signal-title">휴대폰이 안 터질 때</h3>

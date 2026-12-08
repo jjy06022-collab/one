@@ -18,6 +18,7 @@ import NotificationsScreen from '../screens/NotificationsScreen'
 import FlowPanel from '../demo/FlowPanel'
 import DataPanel from '../demo/DataPanel'
 import ComparePanel from '../demo/ComparePanel'
+import CoastGuardPanel from '../demo/CoastGuardPanel'
 import DepartureCheckScreen from '../screens/DepartureCheckScreen'
 import TextSizeSheet from '../components/TextSizeSheet'
 import EmergencySheet from '../components/EmergencySheet'
@@ -103,7 +104,14 @@ export default function App() {
         {textSizeOpen && (
           <TextSizeSheet value={textScale.id} onChange={textScale.change} onClose={closeTextSize} />
         )}
-        {emergencyOpen && <EmergencySheet onClose={closeEmergency} />}
+        {emergencyOpen && (
+          <EmergencySheet
+            vesselName={state.vessel.name}
+            crewCount={state.crew.filter((m) => m.aboard).length}
+            voyage={state.voyage}
+            onClose={closeEmergency}
+          />
+        )}
       </div>
       <FlowPanel
         screen={state.screen}
@@ -120,6 +128,7 @@ export default function App() {
         }}
       />
       <ComparePanel />
+      <CoastGuardPanel state={state} />
       <DataPanel state={state} />
     </div>
   )
