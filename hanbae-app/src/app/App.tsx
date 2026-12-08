@@ -16,6 +16,7 @@ import CrewScreen from '../screens/CrewScreen'
 import HistoryScreen from '../screens/HistoryScreen'
 import NotificationsScreen from '../screens/NotificationsScreen'
 import FlowPanel from '../demo/FlowPanel'
+import DataPanel from '../demo/DataPanel'
 import TextSizeSheet from '../components/TextSizeSheet'
 import EmergencySheet from '../components/EmergencySheet'
 import { useTextScale } from './textScale'
@@ -114,6 +115,7 @@ export default function App() {
           if (state.screen !== 'home') store.jumpTo('home')
         }}
       />
+      <DataPanel state={state} />
     </div>
   )
 }

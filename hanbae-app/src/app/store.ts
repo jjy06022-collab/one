@@ -34,6 +34,7 @@ const initialState: AppState = {
   crew: INITIAL_CREW,
   reports: INITIAL_REPORTS,
   notices: INITIAL_NOTICES,
+  disembarks: [],
   lastSubmission: null,
   regStep: 0,
   demo: { key: 0, prefill: false, sky: 'auto', signal: 'auto' },
@@ -124,7 +125,10 @@ function sendOutbox(state: AppState, date: Date): AppState {
   if (!waiting.length) return state
   let seq = sentCount(state.reports)
   const sent = new Map(
-    waiting.map((r) => [r.id, { ...r, status: '접수 완료' as const, receiptNo: receiptNo(date, ++seq) }]),
+    waiting.map((r) => [
+      r.id,
+      { ...r, status: '접수 완료' as const, receiptNo: receiptNo(date, ++seq), sentAt: date.getTime() },
+    ]),
   )
   const notices = [...sent.values()].map((r, i) => receiptNotice(state, r, date, i)).reverse()
   const last = state.lastSubmission
@@ -199,7 +203,21 @@ function reducer(state: AppState, action: Action): AppState {
         ...(fishery && { fishery }),
         ...(avgFishingDays && { avgFishingDays }),
       }
-      return addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew }, action.online)
+      // 하선 기록 — 이름·번호는 빼고 통계에 쓸 값만 남김
+      const disembarks = state.crew
+        .filter((m) => disembark.includes(m.id))
+        .map((m) => ({
+          date: formatDate(action.date),
+          reason: action.change.reasons[m.id] ?? '기타',
+          nationality: m.nationality,
+          role: m.role,
+          fishery: vessel.fishery,
+          port: vessel.port,
+        }))
+      return {
+        ...addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew }, action.online),
+        disembarks: [...state.disembarks, ...disembarks],
+      }
     }
     case 'sendOutbox':
       return sendOutbox(state, action.date)

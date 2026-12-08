@@ -94,6 +94,19 @@ export type CrewInput = Omit<CrewMember, 'id' | 'aboard'>
 
 export type ReportType = 'initial' | 'change'
 
+/** 하선 사유 */
+export type DisembarkReason = '계약 만료' | '휴가·귀향' | '부상·질병' | '연락 두절' | '기타'
+
+/** 하선 기록 — 이름·주민등록번호 없이 통계에 쓸 값만 (가명 처리된 형태) */
+export interface DisembarkRecord {
+  date: string
+  reason: DisembarkReason
+  nationality: string
+  role: string
+  fishery?: string
+  port: string
+}
+
 export interface Report {
   id: string
   type: ReportType
@@ -105,6 +118,8 @@ export interface Report {
   receiptNo: string
   /** 보관한 시각 (ms) — 전송 때 얼마나 늦게 들어갔는지 계산 (통신 불가 구간 데이터) */
   queuedAt?: number
+  /** 실제로 보낸 시각 (ms) */
+  sentAt?: number
 }
 
 /**
@@ -113,6 +128,8 @@ export interface Report {
  */
 export interface CrewChange {
   disembark: string[]
+  /** 하선 사유 (승선원 id → 사유) — 해경 서식에는 없는 칸. 이 앱이 새로 쌓는 데이터 */
+  reasons: Record<string, DisembarkReason>
   reboard: string[]
   added: CrewInput[]
   fishery?: string
@@ -153,6 +170,8 @@ export interface AppState {
   reports: Report[]
   lastSubmission: Submission | null
   notices: Notice[]
+  /** 하선 기록 — 기관용 데이터 패널에서 집계 */
+  disembarks: DisembarkRecord[]
   /** 신고 진행 단계 — 최초 등록(0: 선장·소유자, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
   regStep: number
   /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */

@@ -1,4 +1,4 @@
-import type { CrewMember, Notice, Report, ScreenId, TabId, Vessel } from './types'
+import type { CrewMember, DisembarkReason, Notice, Report, ScreenId, TabId, Vessel } from './types'
 
 export const SERVICE_NAME = '한배'
 export const SLOGAN = '승선원 신고, 한 곳에서.'
@@ -78,6 +78,9 @@ export const LICENSE_TYPES = [
 export const CREW_ROLES = ['선장', '기관장', '갑판장', '갑판원', '기관원', '조리원'] as const
 
 export const NATIONALITIES = ['한국', '베트남', '인도네시아', '필리핀', '미얀마', '스리랑카', '중국', '기타'] as const
+
+/** 하선 사유 — 계약 만료·휴가는 정상 교체, 연락 두절은 이탈 의심 */
+export const DISEMBARK_REASONS: readonly DisembarkReason[] = ['계약 만료', '휴가·귀향', '부상·질병', '연락 두절', '기타']
 
 export const REPORT_TYPE_LABEL = { initial: '최초 등록', change: '변동 신고' } as const
 
