@@ -110,17 +110,18 @@ export default function DataPanel({ state }: { state: AppState }) {
       </header>
 
       <dl className="data-kpis">
+        <div className="data-kpi is-key">
+          <dt>1순위 · 출항 전 바로잡은 불일치</dt>
+          <dd>{checkRows[1].value.toLocaleString()}건</dd>
+          <small>
+            출항 전 확인 {checkTotal.toLocaleString()}번 중 {((checkRows[1].value / checkTotal) * 100).toFixed(1)}% — 사고 전에 명부를
+            맞춤
+          </small>
+        </div>
         <div className="data-kpi">
           <dt>접수된 신고</dt>
           <dd>{(SAMPLE_STATS.reports + liveSent.length).toLocaleString()}건</dd>
           <small>{liveWaiting > 0 ? `전송 대기 ${liveWaiting}건은 보낸 뒤에 더해져요` : '최초 등록 + 변동 신고'}</small>
-        </div>
-        <div className="data-kpi">
-          <dt>출항 전 바로잡은 불일치</dt>
-          <dd>{checkRows[1].value.toLocaleString()}건</dd>
-          <small>
-            출항 전 확인 {checkTotal.toLocaleString()}번 중 {((checkRows[1].value / checkTotal) * 100).toFixed(1)}%
-          </small>
         </div>
         <div className="data-kpi">
           <dt>외국인 선원 비율</dt>
@@ -145,12 +146,14 @@ export default function DataPanel({ state }: { state: AppState }) {
 
       <div className="data-grid">
         <section className="data-block" aria-labelledby="data-check">
-          <h3 id="data-check">출항 전 승선 확인 결과</h3>
+          <h3 id="data-check">
+            출항 전 승선 확인 결과 <span className="data-tag">1순위</span>
+          </h3>
           <p>명부(신고한 인원)와 실제로 탄 사람이 같았는지</p>
           <Bars rows={checkRows} unit="번" />
           <p className="data-use">
-            <strong>활용</strong> 불일치가 잦은 어선·업종을 골라 점검하고, 사고 때 명부를 믿을 수 있는지 판단하는 근거가
-            돼요. 신고 8명·실제 11명 같은 일을 출항 전에 막아요.
+            <strong>1순위 활용 · 구조</strong> 명부가 실제와 같으면 사고 때 해경이 명부만 보고 찾아야 할 인원과 신원을 바로
+            확인해 수색 범위를 곧바로 정할 수 있어요. 신고 8명·실제 11명 같은 혼선을 출항 전에 막아요.
           </p>
         </section>
 

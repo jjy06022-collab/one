@@ -484,6 +484,8 @@ button { -webkit-tap-highlight-color: transparent; }
 .data-tag { display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 6px; background: var(--fill); font-size: 12px; font-weight: 600; color: var(--text-3); vertical-align: middle; }
 .data-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 .data-kpi { padding: 18px; border-radius: 18px; background: var(--fill); display: flex; flex-direction: column; gap: 4px; }
+.data-kpi.is-key { background: var(--blue-soft); }
+.data-kpi.is-key dt { color: var(--blue); }
 .data-kpi dt { font-size: 13px; font-weight: 600; color: var(--text-3); }
 .data-kpi dd { margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.03em; color: var(--text); font-variant-numeric: tabular-nums; }
 .data-kpi small { font-size: 12px; color: var(--text-3); line-height: 1.45; }
