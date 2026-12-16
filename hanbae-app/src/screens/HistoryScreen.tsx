@@ -20,7 +20,7 @@ export default function HistoryScreen({ store }: { store: AppStore }) {
             {reports.map((r) => (
               <li key={r.id} className="report-row">
                 <span className={`action-icon ${r.type === 'initial' ? 'tone-blue' : 'tone-teal'}`}>
-                  <Icon name={r.type === 'initial' ? 'plus' : 'swap'} />
+                  <Icon name={r.type === 'initial' ? 'plus' : r.type === 'boarding' ? 'ship' : 'swap'} />
                 </span>
                 <span className="action-text">
                   <strong>{r.summary}</strong>

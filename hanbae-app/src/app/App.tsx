@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { useAppStore } from './store'
+import { registeredCrew, useAppStore } from './store'
 import { getSkyPhase, getSunTimes, useNow, type SkyPhase } from './sky'
 import { TAB_SCREENS } from './constants'
 import type { TabId } from './types'
@@ -107,7 +107,7 @@ export default function App() {
         {emergencyOpen && (
           <EmergencySheet
             vesselName={state.vessel.name}
-            crewCount={state.crew.filter((m) => m.aboard).length}
+            crewCount={registeredCrew(state.crew).filter((m) => state.voyage.status === 'port' || m.aboard).length}
             voyage={state.voyage}
             onClose={closeEmergency}
           />

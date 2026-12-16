@@ -107,7 +107,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
   // ③ 승선원 명부
   const [crew, setCrew] = useState<CrewInput[]>(() =>
-    prefill && step > 1 ? state.crew.map(({ id: _id, aboard: _aboard, ...rest }) => rest) : [],
+    prefill && step > 1 ? state.crew.map(({ id: _id, aboard: _aboard, left: _left, ...rest }) => rest) : [],
   )
 
   function goTo(next: number) {
@@ -167,7 +167,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
   function confirmCrew() {
     if (crew.length === 0) return showToast('승선원을 1명 이상 추가해 주세요.', 'error')
-    const problem = checkCrewList(crew, state.vessel.maxCrew)
+    const problem = checkCrewList(crew)
     if (problem) return showToast(problem, 'error')
     goTo(3)
   }
@@ -372,8 +372,8 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
         {step === 2 && (
           <>
             <div>
-              <h2 className="section-title">함께 타는 승선원을 추가해 주세요</h2>
-              <p className="muted">신고서 뒤쪽 승선원 명부에 들어가요. 선장님도 포함해 주세요.</p>
+              <h2 className="section-title">우리 배 선원을 모두 등록해 주세요</h2>
+              <p className="muted">처음 한 번만 넣으면 돼요. 출항 날에는 온 사람만 체크해요. 선장님도 포함해 주세요.</p>
             </div>
             <section className="card" aria-labelledby="added-title">
               <div className="card-head">

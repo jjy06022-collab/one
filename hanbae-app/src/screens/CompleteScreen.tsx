@@ -38,7 +38,7 @@ export default function CompleteScreen({ store }: { store: AppStore }) {
               <dd>{s.vesselName}</dd>
             </div>
             <div>
-              <dt>승선 인원</dt>
+              <dt>{s.type === 'boarding' ? '오늘 승선 인원' : '등록 선원'}</dt>
               <dd>{s.crewCount}명</dd>
             </div>
             <div>

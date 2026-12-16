@@ -18,7 +18,7 @@ export interface SampleVessel {
   fishery: string
   /** 출항 시각 — 없으면 정박 중 */
   since?: string
-  /** 출항 전 승선 확인을 한 시각 — 없으면 확인 기록 없음 (신고 명부만 있음) */
+  /** 오늘 승선 체크를 한 시각 — 없으면 기록 없음 (등록 선원만 있음) */
   checkedAt?: string
   roster: SampleRosterRow[]
 }

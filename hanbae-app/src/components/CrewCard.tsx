@@ -7,11 +7,11 @@ interface Props {
   member: CrewInput
   /** 있으면 오른쪽에 삭제 버튼 표시 */
   onRemove?: () => void
-  /** 이름 옆 상태 표시 (예: 하선 예정) */
+  /** 이름 옆 상태 표시 (예: 제외 예정) */
   tag?: { label: string; tone: 'blue' | 'red' | 'gray' }
   /** 오른쪽 동작 버튼 (삭제 대신) */
   action?: ReactNode
-  /** 하선한 승선원처럼 흐리게 */
+  /** 안 탄 사람·그만둔 선원처럼 흐리게 */
   muted?: boolean
 }
 

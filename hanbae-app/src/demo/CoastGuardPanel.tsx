@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { AppState } from '../app/types'
+import { registeredCrew } from '../app/store'
 import { birthYearFromId, maskPhone } from '../app/utils'
 import { SAMPLE_VESSELS, type SampleRosterRow } from './coastGuardSample'
 
@@ -20,7 +21,7 @@ const LIVE_ID = 'live'
 
 /**
  * 목업 밖 해경 상황실 패널 — 한배는 해경 시스템을 대신하지 않고, 선장이 낸 명부와
- * 출항 전 확인 결과를 해경이 바로 꺼내 볼 수 있게 이어 줌 (해경과 공존)
+ * 오늘 승선 체크 결과를 해경이 바로 꺼내 볼 수 있게 이어 줌 (해경과 공존)
  * 목업 어선은 위에서 한 출항·입항·신고가 바로 반영되고, 나머지 어선은 가상 예시
  */
 export default function CoastGuardPanel({ state }: { state: AppState }) {
@@ -35,10 +36,11 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
     port: state.vessel.port,
     fishery: state.vessel.fishery ?? '-',
     since: atSea ? state.voyage.since : undefined,
-    // 출항은 출항 전 확인에서 명부와 같을 때만 할 수 있음
+    // 승선 체크를 해야 출항할 수 있음
     checkedAt: atSea ? state.voyage.since : undefined,
-    roster: state.crew
-      .filter((m) => m.aboard)
+    // 출항 중이면 오늘 체크한 사람만, 정박 중이면 등록된 선원 전체
+    roster: registeredCrew(state.crew)
+      .filter((m) => !atSea || m.aboard)
       .map((m) => ({
         role: m.role,
         name: m.name,
@@ -65,8 +67,8 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
           <span className="data-tag">해경 쪽 화면 · 목업 어선만 실제 연동</span>
         </h2>
         <p>
-          한배는 해경 시스템을 대신하지 않아요. 선장이 낸 명부와 출항 전 확인 결과를 해경이 사고 때 바로 꺼내 볼 수 있게
-          이어 줘요. <strong>위치는 V-Pass(어선위치발신장치), 명부는 한배</strong> — 해경이 이미 쓰는 시스템에 사람 정보를 더하는 방식이에요. 위 목업에서 출항·입항·신고하면 <strong>{state.vessel.name}</strong>에 바로 반영돼요.
+          한배는 해경 시스템을 대신하지 않아요. 선장이 출항 날 체크한 승선 명부를 해경이 사고 때 바로 꺼내 볼 수 있게
+          이어 줘요. <strong>위치는 V-Pass(어선위치발신장치), 명부는 한배</strong> — 해경이 이미 쓰는 시스템에 사람 정보를 더하는 방식이에요. 위 목업에서 승선 체크·입항하면 <strong>{state.vessel.name}</strong>에 바로 반영돼요.
         </p>
       </header>
 
@@ -89,10 +91,11 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
                     {v.live && <span className="cg-chip is-live">목업 연동</span>}
                   </span>
                   <span className="cg-vessel-meta">
-                    {v.port} · {v.since ? `출항 중 ${v.since}` : '정박'} · {v.roster.length}명
+                    {v.port} · {v.since ? `출항 중 ${v.since}` : '정박'} · {v.since ? '' : '등록 '}
+                    {v.roster.length}명
                   </span>
                   <span className={`cg-trust${v.checkedAt ? ' is-ok' : ''}`}>
-                    {v.checkedAt ? '출항 전 확인 일치' : v.since ? '출항 전 확인 기록 없음' : '정박 중'}
+                    {v.checkedAt ? '오늘 승선 체크 완료' : v.since ? '승선 체크 기록 없음' : '정박 중'}
                   </span>
                 </button>
               </li>
@@ -130,17 +133,17 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
               <dd>{selected.since ? 'V-Pass로 수신 중' : selected.port}</dd>
             </div>
             <div>
-              <dt>신고 명부</dt>
+              <dt>{selected.checkedAt ? '오늘 승선 명부' : '등록 선원'}</dt>
               <dd>{selected.roster.length}명</dd>
             </div>
             <div>
-              <dt>출항 전 승선 확인</dt>
+              <dt>오늘 승선 체크</dt>
               <dd className={selected.checkedAt ? 'is-ok' : 'is-warn'}>
                 {selected.checkedAt
-                  ? `명부 ${selected.roster.length}명 = 실제 ${selected.roster.length}명 · ${selected.checkedAt}`
+                  ? `${selected.roster.length}명 체크 · ${selected.checkedAt}`
                   : selected.since
                     ? '기록 없음 — 실제 인원 확인 필요'
-                    : '출항하면 확인 결과가 올라와요'}
+                    : '출항하면 오늘 탄 사람만 올라와요'}
               </dd>
             </div>
           </dl>
@@ -194,7 +197,7 @@ function Incident({ vessel }: { vessel: CgVessel }) {
       <div className="cg-incident is-ok" role="status">
         <strong>찾아야 할 인원 {n}명 확정</strong>
         <span>
-          {vessel.checkedAt}에 선장이 명부와 실제 인원이 같다고 확인하고 출항했어요. 명부대로 바로 수색 인원·범위를
+          {vessel.checkedAt}에 선장이 실제로 탄 사람을 한 명씩 체크하고 출항했어요. 이 명부로 바로 수색 인원·범위를
           정해요.
         </span>
         {foreign.length > 0 && <span>통역 준비: {foreign.join(', ')}</span>}
@@ -203,9 +206,9 @@ function Incident({ vessel }: { vessel: CgVessel }) {
   }
   return (
     <div className="cg-incident is-warn" role="status">
-      <strong>명부 {n}명 — 실제 인원은 아직 모름</strong>
+      <strong>등록 {n}명 — 오늘 실제로 탄 인원은 모름</strong>
       <span>
-        출항 전 확인 기록이 없어요. 선주·수협·가족에게 전화해 실제로 탄 사람부터 확인해야 해요(신고 8명·실제 11명 같은
+        승선 체크 기록이 없어요. 선주·수협·가족에게 전화해 실제로 탄 사람부터 확인해야 해요(신고 8명·실제 11명 같은
         혼선).
       </span>
     </div>

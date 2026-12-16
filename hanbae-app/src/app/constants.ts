@@ -23,9 +23,11 @@ export const INITIAL_VESSEL: Vessel = {
 const SAMPLE_ADDRESS = '제주특별자치도 제주시 ○○로 12'
 
 export const INITIAL_CREW: CrewMember[] = [
-  { id: 'c1', name: '김○○', role: '선장', nationality: '한국', idType: '주민등록번호', idNumber: '680412-1000000', address: SAMPLE_ADDRESS, phone: '010-1234-5678', licenseNo: '소형선박조종사 제○○호', aboard: true },
-  { id: 'c2', name: '박○○', role: '기관장', nationality: '한국', idType: '주민등록번호', idNumber: '720903-1000000', address: '제주특별자치도 제주시 한림읍 ○○길 3', phone: '010-2345-6789', aboard: true },
-  { id: 'c3', name: '응우옌 ○○', role: '갑판원', nationality: '베트남', idType: '외국인등록번호', idNumber: '940125-5000000', address: '제주특별자치도 제주시 한림읍 ○○길 8', phone: '010-3456-7890', aboard: true },
+  { id: 'c1', name: '김○○', role: '선장', nationality: '한국', idType: '주민등록번호', idNumber: '680412-1000000', address: SAMPLE_ADDRESS, phone: '010-1234-5678', licenseNo: '소형선박조종사 제○○호', aboard: false },
+  { id: 'c2', name: '박○○', role: '기관장', nationality: '한국', idType: '주민등록번호', idNumber: '720903-1000000', address: '제주특별자치도 제주시 한림읍 ○○길 3', phone: '010-2345-6789', aboard: false },
+  { id: 'c3', name: '응우옌 ○○', role: '갑판원', nationality: '베트남', idType: '외국인등록번호', idNumber: '940125-5000000', address: '제주특별자치도 제주시 한림읍 ○○길 8', phone: '010-3456-7890', aboard: false },
+  { id: 'c4', name: '최○○', role: '갑판장', nationality: '한국', idType: '주민등록번호', idNumber: '790617-1000000', address: '제주특별자치도 제주시 애월읍 ○○길 21', phone: '010-4567-8901', aboard: false },
+  { id: 'c5', name: '수디르 ○○', role: '갑판원', nationality: '인도네시아', idType: '외국인등록번호', idNumber: '970830-5000000', address: '제주특별자치도 제주시 한림읍 ○○길 8', phone: '010-5678-9012', aboard: false },
 ]
 
 /** 플로우 패널에서 신고 중간 단계로 바로 갈 때 채우는 예시 선장 */
@@ -51,14 +53,14 @@ export const FISHERY_TYPES = [
 ] as const
 
 export const INITIAL_REPORTS: Report[] = [
-  { id: 'r1', type: 'initial', date: '2026.12.01', summary: '승선원 3명 최초 등록', status: '처리 완료', receiptNo: 'HB-20261201-0001' },
+  { id: 'r1', type: 'initial', date: '2026.12.01', summary: '선원 5명 최초 등록', status: '처리 완료', receiptNo: 'HB-20261201-0001' },
 ]
 
 export const INITIAL_NOTICES: Notice[] = [
   {
     id: 'n1',
     title: '최초 승선원 등록이 처리됐어요',
-    body: '접수번호 HB-20261201-0001 · 승선원 3명',
+    body: '접수번호 HB-20261201-0001 · 선원 5명',
     date: '2026.12.01',
     read: true,
   },
@@ -79,10 +81,10 @@ export const CREW_ROLES = ['선장', '기관장', '갑판장', '갑판원', '기
 
 export const NATIONALITIES = ['한국', '베트남', '인도네시아', '필리핀', '미얀마', '스리랑카', '중국', '기타'] as const
 
-/** 하선 사유 — 계약 만료·휴가는 정상 교체, 연락 두절은 이탈 의심 */
-export const DISEMBARK_REASONS: readonly DisembarkReason[] = ['계약 만료', '휴가·귀향', '부상·질병', '연락 두절', '기타']
+/** 하선 사유 — 계약 만료·귀국은 정상 교체, 연락 두절은 이탈 의심 */
+export const DISEMBARK_REASONS: readonly DisembarkReason[] = ['계약 만료', '귀향·귀국', '부상·질병', '연락 두절', '기타']
 
-export const REPORT_TYPE_LABEL = { initial: '최초 등록', change: '변동 신고' } as const
+export const REPORT_TYPE_LABEL = { initial: '최초 등록', boarding: '오늘 승선 신고', change: '명단 변경' } as const
 
 /** 완료·알림 문구 (조사까지 맞춘 전체 이름) */
 /** 처리 상태 배지 색 — 접수 완료/처리 중(파랑) · 처리 완료(초록) */
@@ -92,7 +94,7 @@ export const STATUS_TONE: Record<Report['status'], string> = {
   '처리 완료': ' is-done',
 }
 
-export const REPORT_TITLE = { initial: '최초 승선원 등록이', change: '승선원 변동 신고가' } as const
+export const REPORT_TITLE = { initial: '최초 승선원 등록이', boarding: '오늘 승선 신고가', change: '선원 명단 변경이' } as const
 
 export const TABS: { id: TabId; label: string }[] = [
   { id: 'home', label: '홈' },

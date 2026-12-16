@@ -202,7 +202,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .status-badge { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); font-size: calc(13px * var(--text-scale)); font-weight: 600; white-space: nowrap; }
 .status-badge.is-done { background: var(--green-soft); color: var(--green); }
 
-/* 회색 안내 상자 — 변동 신고에서 미리 표시된 하선 안내 */
+/* 회색 안내 상자 */
 .info-note { display: flex; gap: 8px; align-items: flex-start; padding: 16px; border-radius: 14px; background: var(--fill); color: var(--text-2); font-size: calc(14px * var(--text-scale)); line-height: 1.5; }
 .info-note svg { flex: none; margin-top: 1px; }
 
@@ -447,7 +447,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .flow-node:hover { background: var(--fill-2); }
 .flow-node[aria-current='step'], .flow-node[aria-checked='true'] { background: var(--blue); color: #fff; }
 .flow-node[aria-current='step']::after { content: '현재'; font-size: 11px; padding: 1px 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.22); }
-/* 출항 전 승선 확인 */
+/* 오늘 승선 체크 */
 .check-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .check-row { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 8px 16px; border-radius: 16px; background: var(--fill); cursor: pointer; transition: background 0.15s; }
 .check-row input { width: 24px; height: 24px; margin: 0; flex: none; accent-color: var(--blue); }
@@ -457,11 +457,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .segmented button { min-height: 52px; border: 0; border-radius: 14px; background: var(--fill); font: inherit; font-size: calc(16px * var(--text-scale)); font-weight: 600; color: var(--text-2); cursor: pointer; }
 .segmented button[aria-checked='true'] { background: var(--blue); color: #fff; }
-.mismatch { display: flex; gap: 8px; padding: 16px; border-radius: var(--r-card); background: var(--red-soft); color: var(--red); }
-.mismatch svg { flex: none; margin-top: 2px; }
-.mismatch strong { display: block; font-size: calc(16px * var(--text-scale)); font-weight: 700; }
-.mismatch ul { margin: 8px 0 0; padding-left: 18px; font-size: calc(14px * var(--text-scale)); color: var(--text); line-height: 1.55; }
-.mismatch p { margin-top: 8px; font-size: calc(14px * var(--text-scale)); color: var(--text-2); line-height: 1.5; }
 
 /* 기존 vs 한배 비교 (목업 밖) */
 .compare { width: 100%; max-width: 980px; background: #fff; border-radius: 28px; padding: 32px; display: flex; flex-direction: column; gap: 20px; }

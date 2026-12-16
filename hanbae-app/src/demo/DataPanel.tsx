@@ -1,4 +1,5 @@
 import { DISEMBARK_REASONS, INITIAL_REPORTS, NATIONALITIES } from '../app/constants'
+import { registeredCrew } from '../app/store'
 import type { AppState } from '../app/types'
 import { SAMPLE_STATS } from './sampleStats'
 
@@ -51,8 +52,8 @@ export default function DataPanel({ state }: { state: AppState }) {
   const disembarkTotal = reasonRows.reduce((s, r) => s + r.value, 0)
   const runaway = reasonRows.find((r) => r.label === '연락 두절')!.value
 
-  // 국적 — 예시 어선들 + 목업 어선의 지금 승선원
-  const aboard = state.crew.filter((m) => m.aboard)
+  // 국적 — 예시 어선들 + 목업 어선에 등록된 선원
+  const aboard = registeredCrew(state.crew)
   const nationRows: Row[] = NATIONALITIES.map((n) => {
     const live = aboard.filter((m) => m.nationality === n).length
     return { label: n, value: (SAMPLE_STATS.aboard[n] ?? 0) + live, live }
@@ -60,12 +61,12 @@ export default function DataPanel({ state }: { state: AppState }) {
   const crewTotal = nationRows.reduce((s, r) => s + r.value, 0)
   const foreign = crewTotal - (nationRows.find((r) => r.label === '한국')?.value ?? 0)
 
-  // 출항 전 승선 확인
-  const liveMatched = state.checks.filter((c) => c.matched).length
-  const liveMismatched = state.checks.length - liveMatched
+  // 오늘 승선 체크 — 지난 출항과 탄 사람이 달라졌는지
+  const liveChanged = state.checks.filter((c) => c.changed).length
+  const liveSame = state.checks.length - liveChanged
   const checkRows: Row[] = [
-    { label: '명부와 일치', value: SAMPLE_STATS.checks.matched + liveMatched, live: liveMatched },
-    { label: '불일치 발견', value: SAMPLE_STATS.checks.mismatched + liveMismatched, live: liveMismatched },
+    { label: '지난번과 같음', value: SAMPLE_STATS.checks.same + liveSame, live: liveSame },
+    { label: '인원 바뀜', value: SAMPLE_STATS.checks.changed + liveChanged, live: liveChanged },
   ]
   const checkTotal = checkRows[0].value + checkRows[1].value
 
@@ -84,23 +85,23 @@ export default function DataPanel({ state }: { state: AppState }) {
 
       <dl className="data-kpis">
         <div className="data-kpi is-key">
-          <dt>1순위 · 출항 전 바로잡은 불일치</dt>
+          <dt>1순위 · 놓치지 않은 인원 변동</dt>
           <dd>{checkRows[1].value.toLocaleString()}건</dd>
           <small>
-            출항 전 확인 {checkTotal.toLocaleString()}번 중 {((checkRows[1].value / checkTotal) * 100).toFixed(1)}% — 사고 전에 명부를
-            맞춤
+            승선 체크 {checkTotal.toLocaleString()}번 중 {((checkRows[1].value / checkTotal) * 100).toFixed(1)}% — 체크만으로
+            명부에 바로 반영
           </small>
         </div>
         <div className="data-kpi">
           <dt>접수된 신고</dt>
           <dd>{(SAMPLE_STATS.reports + liveReports.length).toLocaleString()}건</dd>
-          <small>최초 등록 + 변동 신고</small>
+          <small>최초 등록 + 오늘 승선 + 명단 변경</small>
         </div>
         <div className="data-kpi">
           <dt>외국인 선원 비율</dt>
           <dd>{Math.round((foreign / crewTotal) * 100)}%</dd>
           <small>
-            승선 중 {crewTotal.toLocaleString()}명 중 {foreign.toLocaleString()}명
+            등록 {crewTotal.toLocaleString()}명 중 {foreign.toLocaleString()}명
           </small>
         </div>
         <div className="data-kpi">
@@ -115,19 +116,19 @@ export default function DataPanel({ state }: { state: AppState }) {
       <div className="data-grid">
         <section className="data-block" aria-labelledby="data-check">
           <h3 id="data-check">
-            출항 전 승선 확인 결과 <span className="data-tag">1순위</span>
+            오늘 승선 체크 결과 <span className="data-tag">1순위</span>
           </h3>
-          <p>명부(신고한 인원)와 실제로 탄 사람이 같았는지</p>
+          <p>지난 출항과 탄 사람이 달라졌는지</p>
           <Bars rows={checkRows} unit="번" />
           <p className="data-use">
-            <strong>1순위 활용 · 구조</strong> 명부가 실제와 같으면 사고 때 해경이 명부만 보고 찾아야 할 인원과 신원을 바로
-            확인해 수색 범위를 곧바로 정할 수 있어요. 신고 8명·실제 11명 같은 혼선을 출항 전에 막아요.
+            <strong>1순위 활용 · 구조</strong> 명부가 오늘 탄 사람 그대로라 사고 때 해경이 명부만 보고 찾아야 할 인원과 신원을 바로
+            확인해 수색 범위를 곧바로 정할 수 있어요. 인원이 자주 바뀌는 항구를 찾아 안내·점검 우선순위도 정해요.
           </p>
         </section>
 
         <section className="data-block" aria-labelledby="data-reason">
           <h3 id="data-reason">하선 사유</h3>
-          <p>변동 신고 때 선장이 고른 사유 · 해경 서식에는 없는 칸</p>
+          <p>그만둔 선원을 명단에서 뺄 때 고른 사유 · 해경 서식에는 없는 칸</p>
           <Bars rows={reasonRows} unit="명" />
           <p className="data-use">
             <strong>활용</strong> 연락 두절이 많은 업종·항구·시기를 찾아 외국인 선원 이탈 예방 상담과 고용 정책의 근거로
@@ -136,8 +137,8 @@ export default function DataPanel({ state }: { state: AppState }) {
         </section>
 
         <section className="data-block" aria-labelledby="data-nation">
-          <h3 id="data-nation">지금 승선 중인 선원 국적</h3>
-          <p>최초 등록·변동 신고로 늘 최신 명부가 유지돼요</p>
+          <h3 id="data-nation">등록 선원 국적</h3>
+          <p>최초 등록과 명단 관리로 늘 최신으로 유지돼요</p>
           <Bars rows={nationRows} unit="명" />
           <p className="data-use">
             <strong>활용</strong> 통역·다국어 안전교육이 필요한 항구를 고르고, 사고 때 실제 승선자를 바로 확인해요.

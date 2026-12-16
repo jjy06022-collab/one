@@ -17,9 +17,8 @@ type Action =
   | { type: 'login'; captain: Captain; vessel?: Pick<Vessel, 'name' | 'number'> }
   | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; reporter: Captain; date: Date }
   | { type: 'submitCrewChange'; change: CrewChange; date: Date }
-  | { type: 'depart'; crewCount: number; date: Date }
+  | { type: 'depart'; ids: string[]; added: CrewInput[]; date: Date }
   | { type: 'arrive' }
-  | { type: 'fixMismatch'; roster: number; missing: string[]; extra: boolean; date: Date }
   | { type: 'setRegStep'; step: number }
   | { type: 'jump'; screen: ScreenId; regStep: number }
   | { type: 'setSkyPreview'; sky: AppState['demo']['sky'] }
@@ -37,7 +36,7 @@ const initialState: AppState = {
   disembarks: [],
   voyage: { status: 'port' },
   checks: [],
-  changeDraft: [],
+  lastAboard: ['c1', 'c2', 'c3', 'c4', 'c5'],
   lastSubmission: null,
   regStep: 0,
   demo: { key: 0, prefill: false, sky: 'auto' },
@@ -62,15 +61,18 @@ const formatDate = (d: Date) => `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${p
 const receiptNo = (d: Date, seq: number) =>
   `HB-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${String(seq).padStart(4, '0')}`
 
-const newCrew = (list: CrewInput[]): CrewMember[] =>
-  list.map((c, i) => ({ ...c, id: `c${Date.now()}-${i}`, aboard: true }))
+const newCrew = (list: CrewInput[], aboard = false): CrewMember[] =>
+  list.map((c, i) => ({ ...c, id: `c${Date.now()}-${i}`, aboard }))
 
-/** 변동 신고 요약 문구 — 예: 승선 1명 · 하선 1명 · 업종 변경 */
+/** 명단에 있는(그만두지 않은) 선원 */
+export const registeredCrew = (crew: CrewMember[]) => crew.filter((m) => !m.left)
+
+/** 명단 변경 요약 문구 — 예: 추가 1명 · 제외 1명 · 업종 변경 */
 export function describeChange(change: CrewChange) {
   const boarding = change.added.length + change.reboard.length
   const parts: string[] = []
-  if (boarding) parts.push(`승선 ${boarding}명`)
-  if (change.disembark.length) parts.push(`하선 ${change.disembark.length}명`)
+  if (boarding) parts.push(`추가 ${boarding}명`)
+  if (change.disembark.length) parts.push(`제외 ${change.disembark.length}명`)
   if (change.fishery) parts.push('업종 변경')
   if (change.avgFishingDays) parts.push('평균조업일수 변경')
   return parts.join(' · ')
@@ -110,7 +112,7 @@ function addReport(
       type,
       receiptNo: report.receiptNo,
       vesselName: next.vessel.name,
-      crewCount: next.crew.filter((m) => m.aboard).length,
+      crewCount: type === 'boarding' ? next.crew.filter((m) => m.aboard).length : registeredCrew(next.crew).length,
       status: report.status,
     },
     screen: 'complete',
@@ -125,7 +127,6 @@ function reducer(state: AppState, action: Action): AppState {
         screen: action.screen,
         regStep: STEP_SCREENS.includes(action.screen) ? 0 : state.regStep,
         demo: { ...state.demo, prefill: false },
-        changeDraft: [],
       }
     case 'setRegStep':
       return { ...state, regStep: action.step }
@@ -158,18 +159,19 @@ function reducer(state: AppState, action: Action): AppState {
         ...addReport(
           state,
           'initial',
-          `승선원 ${action.crew.length}명 최초 등록`,
+          `선원 ${action.crew.length}명 최초 등록`,
           action.date,
           { vessel: action.vessel, crew: newCrew(action.crew) },
         ),
         // 선장 정보는 다음 신고 때 미리 채우도록 저장
         captain: { ...state.captain, ...action.reporter },
+        lastAboard: [],
       }
     case 'submitCrewChange': {
       const { disembark, reboard, added, fishery, avgFishingDays } = action.change
       const crew = [
         ...state.crew.map((m) =>
-          disembark.includes(m.id) ? { ...m, aboard: false } : reboard.includes(m.id) ? { ...m, aboard: true } : m,
+          disembark.includes(m.id) ? { ...m, left: true } : reboard.includes(m.id) ? { ...m, left: false } : m,
         ),
         ...newCrew(added),
       ]
@@ -192,52 +194,31 @@ function reducer(state: AppState, action: Action): AppState {
       return {
         ...addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew }),
         disembarks: [...state.disembarks, ...disembarks],
-        changeDraft: [],
       }
     }
     case 'depart': {
+      // 승선 체크가 곧 오늘의 승선 신고 — 체크한 사람만 해경 명부로 감
       const since = `${pad(action.date.getHours())}:${pad(action.date.getMinutes())}`
+      const crew = [
+        ...state.crew.map((m) => ({ ...m, aboard: action.ids.includes(m.id) })),
+        ...newCrew(action.added, true),
+      ]
+      const aboard = crew.filter((m) => m.aboard).map((m) => m.id)
+      const changed =
+        state.lastAboard.length > 0 &&
+        (aboard.length !== state.lastAboard.length || aboard.some((id) => !state.lastAboard.includes(id)))
       return {
-        ...state,
-        voyage: { status: 'sea', since, crewCount: action.crewCount },
-        checks: [
-          ...state.checks,
-          { date: formatDate(action.date), roster: action.crewCount, confirmed: action.crewCount, extra: false, matched: true },
-        ],
-        notices: [
-          {
-            id: `n${state.notices.length + 1}`,
-            title: '출항 전 승선 확인을 마쳤어요',
-            body: `명부 ${action.crewCount}명과 실제 인원이 같아요 · ${since} 출항 · 확인 결과는 해경 명부에도 표시돼요`,
-            date: formatDate(action.date),
-            read: false,
-          },
-          ...state.notices,
-        ],
-        screen: 'home',
+        ...addReport(state, 'boarding', `오늘 ${aboard.length}명 승선 · ${since} 출항`, action.date, {
+          vessel: state.vessel,
+          crew,
+        }),
+        voyage: { status: 'sea', since, crewCount: aboard.length },
+        checks: [...state.checks, { date: formatDate(action.date), crewCount: aboard.length, changed }],
+        lastAboard: aboard,
       }
     }
     case 'arrive':
-      return { ...state, voyage: { status: 'port' } }
-    case 'fixMismatch':
-      // 불일치도 기록 — 출항 전에 바로잡은 건수가 이 앱의 핵심 효과
-      return {
-        ...state,
-        checks: [
-          ...state.checks,
-          {
-            date: formatDate(action.date),
-            roster: action.roster,
-            confirmed: action.roster - action.missing.length,
-            extra: action.extra,
-            matched: false,
-          },
-        ],
-        changeDraft: action.missing,
-        screen: 'crewChange',
-        regStep: 0,
-        demo: { ...state.demo, prefill: false },
-      }
+      return { ...state, voyage: { status: 'port' }, crew: state.crew.map((m) => ({ ...m, aboard: false })) }
     case 'readAllNotices':
       return state.notices.some((n) => !n.read)
         ? { ...state, notices: state.notices.map((n) => ({ ...n, read: true })) }
@@ -269,15 +250,10 @@ export function useAppStore() {
     [],
   )
   const depart = useCallback(
-    (crewCount: number) => dispatch({ type: 'depart', crewCount, date: new Date() }),
+    (ids: string[], added: CrewInput[]) => dispatch({ type: 'depart', ids, added, date: new Date() }),
     [],
   )
   const arrive = useCallback(() => dispatch({ type: 'arrive' }), [])
-  const fixMismatch = useCallback(
-    (roster: number, missing: string[], extra: boolean) =>
-      dispatch({ type: 'fixMismatch', roster, missing, extra, date: new Date() }),
-    [],
-  )
   const setRegStep = useCallback((step: number) => dispatch({ type: 'setRegStep', step }), [])
   const jumpTo = useCallback(
     (screen: ScreenId, regStep = 0) => dispatch({ type: 'jump', screen, regStep }),
@@ -304,7 +280,6 @@ export function useAppStore() {
     state,
     depart,
     arrive,
-    fixMismatch,
     navigate,
     login,
     submitInitialRegistration,

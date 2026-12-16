@@ -2,13 +2,23 @@ import Button from '../components/Button'
 import Header from '../components/Header'
 import CrewCard from '../components/CrewCard'
 import Icon from '../components/Icon'
-import type { AppStore } from '../app/store'
+import { registeredCrew, type AppStore } from '../app/store'
 
-/** 승선원 탭 — 지금 배에 탄 사람과 하선한 사람 */
+/** 승선원 탭 — 우리 배 선원 명단. 출항 중이면 오늘 탄 사람과 안 탄 사람으로 나눠 보여 줌 */
 export default function CrewScreen({ store }: { store: AppStore }) {
   const { state, navigate } = store
-  const aboard = state.crew.filter((m) => m.aboard)
-  const ashore = state.crew.filter((m) => !m.aboard)
+  const atSea = state.voyage.status === 'sea'
+  const registered = registeredCrew(state.crew)
+  const aboard = registered.filter((m) => m.aboard)
+  const groups = [
+    ...(atSea
+      ? [
+          { id: 'aboard', title: '오늘 승선', list: aboard, muted: false },
+          { id: 'absent', title: '오늘 안 탐', list: registered.filter((m) => !m.aboard), muted: true },
+        ]
+      : [{ id: 'registered', title: '우리 배 선원', list: registered, muted: false }]),
+    { id: 'left', title: '그만둔 선원', list: state.crew.filter((m) => m.left), muted: true },
+  ].filter((g) => g.list.length > 0)
 
   return (
     <div className="screen">
@@ -20,52 +30,36 @@ export default function CrewScreen({ store }: { store: AppStore }) {
               {state.vessel.name} · {state.vessel.number}
             </p>
             <p className="summary-count">
-              <strong>{aboard.length}</strong>명 승선 중
+              <strong>{atSea ? aboard.length : registered.length}</strong>명 {atSea ? '승선 중' : '등록'}
             </p>
           </div>
-          {ashore.length > 0 && <span className="chip">하선 {ashore.length}명</span>}
+          {atSea && <span className="chip">등록 {registered.length}명</span>}
         </section>
 
         {state.crew.length === 0 ? (
           <>
-            <p className="empty">아직 등록된 승선원이 없어요.</p>
+            <p className="empty">아직 등록된 선원이 없어요.</p>
             <Button onClick={() => navigate('initialRegistration')}>최초 승선원 등록</Button>
           </>
         ) : (
           <>
-            <section className="card" aria-labelledby="aboard-title">
-              <div className="card-head">
-                <h2 id="aboard-title">승선 중</h2>
-                <span className="chip chip-blue">{aboard.length}명</span>
-              </div>
-              {aboard.length === 0 ? (
-                <p className="empty">지금 승선 중인 사람이 없어요.</p>
-              ) : (
-                <ul className="crew-list">
-                  {aboard.map((m) => (
-                    <CrewCard key={m.id} member={m} />
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            {ashore.length > 0 && (
-              <section className="card" aria-labelledby="ashore-title">
+            {groups.map((g) => (
+              <section key={g.id} className="card" aria-labelledby={`${g.id}-title`}>
                 <div className="card-head">
-                  <h2 id="ashore-title">하선</h2>
-                  <span className="chip">{ashore.length}명</span>
+                  <h2 id={`${g.id}-title`}>{g.title}</h2>
+                  <span className={`chip${g.muted ? '' : ' chip-blue'}`}>{g.list.length}명</span>
                 </div>
                 <ul className="crew-list">
-                  {ashore.map((m) => (
-                    <CrewCard key={m.id} member={m} muted />
+                  {g.list.map((m) => (
+                    <CrewCard key={m.id} member={m} muted={g.muted} />
                   ))}
                 </ul>
               </section>
-            )}
+            ))}
 
             <Button onClick={() => navigate('crewChange')}>
               <Icon name="swap" size={20} />
-              승선원 변동 신고
+              선원 명단 관리
             </Button>
           </>
         )}

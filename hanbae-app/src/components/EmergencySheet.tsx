@@ -54,10 +54,10 @@ export default function EmergencySheet({
           <h3 id="known-title">해경이 이미 아는 정보</h3>
           <p>
             <strong>
-              {vesselName} · 승선 {crewCount}명 명부
+              {vesselName} · {voyage.status === 'sea' ? '승선' : '등록'} {crewCount}명 명부
             </strong>
             {voyage.status === 'sea'
-              ? ` · ${voyage.since} 출항 전 확인 완료`
+              ? ` · ${voyage.since} 승선 체크 후 출항`
               : ' · 정박 중'}
           </p>
           <span>전화로 인원·이름을 하나하나 말하지 않아도, 해경이 한배 명부로 바로 확인해요.</span>

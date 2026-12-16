@@ -87,16 +87,20 @@ export interface CrewMember {
   phone?: string
   /** 면허 및 수첩 번호 (해기사 면허·선원수첩) */
   licenseNo?: string
+  /** 오늘 배에 탔는지 — 승선 체크를 하고 출항하면 true, 입항하면 false */
   aboard: boolean
+  /** 그만둬서 명단에서 뺀 선원 */
+  left?: boolean
 }
 
 /** 승선원 입력값 (id·승선 여부 제외) */
-export type CrewInput = Omit<CrewMember, 'id' | 'aboard'>
+export type CrewInput = Omit<CrewMember, 'id' | 'aboard' | 'left'>
 
-export type ReportType = 'initial' | 'change'
+/** initial: 선원 명단 최초 등록 · boarding: 출항 날 승선 체크로 보내는 오늘 승선 신고 · change: 명단 변경 */
+export type ReportType = 'initial' | 'boarding' | 'change'
 
 /** 하선 사유 */
-export type DisembarkReason = '계약 만료' | '휴가·귀향' | '부상·질병' | '연락 두절' | '기타'
+export type DisembarkReason = '계약 만료' | '귀향·귀국' | '부상·질병' | '연락 두절' | '기타'
 
 /** 하선 기록 — 이름·주민등록번호 없이 통계에 쓸 값만 (가명 처리된 형태) */
 export interface DisembarkRecord {
@@ -122,24 +126,20 @@ export interface Voyage {
   status: 'port' | 'sea'
   /** 출항 시각 HH:MM */
   since?: string
-  /** 출항 전 확인한 인원 */
+  /** 승선 체크한 인원 */
   crewCount?: number
 }
 
-/** 출항 전 승선 확인 기록 — 명부(신고한 인원)와 실제 인원이 같았는지 */
-export interface DepartureCheck {
+/** 승선 체크 기록 — 지난 출항과 탄 사람이 달라졌는지 (달라진 만큼이 놓치지 않고 잡은 인원 변동) */
+export interface BoardingCheck {
   date: string
-  roster: number
-  /** 명부 중 실제로 탄 인원 */
-  confirmed: number
-  /** 명부에 없는 사람이 탔는지 */
-  extra: boolean
-  matched: boolean
+  crewCount: number
+  changed: boolean
 }
 
 /**
- * 변동 신고 내용 — 해양경찰청 인터넷 승선원변동신고(coss.kcg.go.kr)와 같은 범위:
- * 하선(삭제)·재승선할 기존 승선원 id, 새로 타는 사람, 업종·평균조업일수 변경(바뀔 때만)
+ * 명단 변경 내용 — 해양경찰청 인터넷 승선원변동신고(coss.kcg.go.kr)와 같은 범위:
+ * 명단에서 뺄(disembark)·다시 넣을(reboard) 선원 id, 새 선원, 업종·평균조업일수 변경(바뀔 때만)
  */
 export interface CrewChange {
   disembark: string[]
@@ -186,11 +186,11 @@ export interface AppState {
   disembarks: DisembarkRecord[]
   /** 출항·입항 상태 */
   voyage: Voyage
-  /** 출항 전 승선 확인 기록 */
-  checks: DepartureCheck[]
-  /** 출항 전 확인에서 안 탄 사람 — 변동 신고 화면에서 하선으로 미리 표시 */
-  changeDraft: string[]
-  /** 신고 진행 단계 — 최초 등록(0: 선장·소유자, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
+  /** 승선 체크 기록 */
+  checks: BoardingCheck[]
+  /** 지난 출항에 탄 사람 id — 이번 출항과 비교 */
+  lastAboard: string[]
+  /** 신고 진행 단계 — 최초 등록(0: 선장·소유자, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 명단 관리(0: 변경 선택, 1: 확인) */
   regStep: number
   /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */
   demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto' }

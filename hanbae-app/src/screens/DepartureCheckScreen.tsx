@@ -1,113 +1,157 @@
 import { useState } from 'react'
 import Button from '../components/Button'
+import ConsentCheck from '../components/ConsentCheck'
+import CrewAddForm from '../components/CrewAddForm'
+import CrewCard from '../components/CrewCard'
 import Header from '../components/Header'
-import Icon from '../components/Icon'
-import type { AppStore } from '../app/store'
+import { registeredCrew, type AppStore } from '../app/store'
+import { checkCrewList, sameId } from '../app/utils'
+import type { CrewInput } from '../app/types'
 
 /**
- * 출항 전 승선 확인 — 명부(신고한 인원)와 지금 배에 탄 사람이 같은지 한 명씩 확인
- * 같으면 출항, 다르면 변동 신고로 명부를 먼저 고치게 함 (예: 신고 8명인데 실제 11명 승선)
- * 확인 결과(일치/불일치)는 기관용 데이터 패널의 '출항 전 명부 일치율'로 쌓임
+ * 오늘 승선 체크 — 미리 등록한 선원 명단에서 온 사람만 체크하고 출항 (출석 체크)
+ * 처음에는 모두 체크가 꺼져 있고, 체크한 사람이 그대로 오늘의 승선 신고가 됨.
+ * 안 온 사람은 따로 신고하지 않아도 되고, 처음 온 사람은 여기서 바로 명단에 추가.
  */
 export default function DepartureCheckScreen({ store }: { store: AppStore }) {
-  const { state, navigate, depart, fixMismatch, showToast } = store
-  const roster = state.crew.filter((m) => m.aboard)
+  const { state, navigate, depart, showToast } = store
+  const roster = registeredCrew(state.crew)
   const [checked, setChecked] = useState<string[]>([])
-  // 명부에 없는 사람도 탔는지 — 답을 골라야 출항 가능
+  // 명단에 없는 사람도 왔는지 — 답을 골라야 출항 가능 (신고 8명·실제 11명 같은 일을 막는 칸)
   const [extra, setExtra] = useState<'yes' | 'no' | null>(null)
+  const [added, setAdded] = useState<CrewInput[]>([])
+  const [consent, setConsent] = useState(false)
 
-  const missing = roster.filter((m) => !checked.includes(m.id))
-  const allChecked = missing.length === 0
-  const mismatch = extra !== null && (!allChecked || extra === 'yes')
+  const newcomers = extra === 'yes' ? added : []
+  const total = checked.length + newcomers.length
+  const absent = roster.length - checked.length
+
+  if (state.voyage.status === 'sea') {
+    return (
+      <div className="screen">
+        <Header title="오늘 승선 체크" onBack={() => navigate('home')} />
+        <div className="screen-body stack">
+          <p className="empty">이미 {state.voyage.crewCount}명으로 신고하고 출항했어요. 입항한 뒤 다시 체크할 수 있어요.</p>
+          <Button onClick={() => navigate('home')}>홈으로 이동</Button>
+        </div>
+      </div>
+    )
+  }
 
   function toggle(id: string) {
     setChecked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
   }
 
+  function addCrew(member: CrewInput) {
+    const existing = state.crew.find((m) => sameId(m.idNumber, member.idNumber))
+    const duplicate = existing
+      ? existing.left
+        ? `${existing.name} 님은 그만둔 선원이에요. 선원 명단 관리에서 다시 넣어 주세요.`
+        : `${existing.name} 님은 명단에 있어요. 위에서 체크해 주세요.`
+      : added.some((m) => sameId(m.idNumber, member.idNumber))
+        ? '이미 추가한 선원이에요.'
+        : null
+    if (duplicate) {
+      showToast(duplicate, 'error')
+      return false
+    }
+    setAdded((prev) => [...prev, member])
+    showToast(`${member.name} 님을 오늘 승선에 추가했어요.`)
+  }
+
   function submit() {
-    if (extra === null) return showToast('명부에 없는 사람이 탔는지 골라 주세요.', 'error')
-    if (mismatch) return showToast('명부와 실제가 달라요. 변동 신고로 먼저 고쳐 주세요.', 'error')
-    depart(roster.length)
+    if (total === 0) return showToast('오늘 온 사람을 체크해 주세요.', 'error')
+    if (extra === null) return showToast('명단에 없는 사람도 왔는지 골라 주세요.', 'error')
+    if (extra === 'yes' && added.length === 0) return showToast('처음 온 사람을 추가해 주세요.', 'error')
+    const aboard = [...roster.filter((m) => checked.includes(m.id)), ...newcomers]
+    const problem = checkCrewList(aboard, state.vessel.maxCrew)
+    if (problem) return showToast(problem, 'error')
+    if (newcomers.length > 0 && !consent) return showToast('새 선원 개인정보 동의를 확인해 주세요.', 'error')
+    depart(checked, newcomers)
   }
 
   return (
     <div className="screen">
-      <Header title="출항 전 승선 확인" onBack={() => navigate('home')} />
+      <Header title="오늘 승선 체크" onBack={() => navigate('home')} />
       <div className="screen-body stack">
         <div>
-          <h2 className="section-title">지금 배에 탄 사람을 확인해 주세요</h2>
-          <p className="muted">신고한 명부와 실제 인원이 같아야 사고 때 바로 구조할 수 있어요.</p>
+          <h2 className="section-title">오늘 온 사람만 체크해 주세요</h2>
+          <p className="muted">체크한 사람이 그대로 오늘의 승선 신고가 돼요.</p>
         </div>
 
         <section className="card" aria-labelledby="roster-title">
           <div className="card-head">
-            <h2 id="roster-title">신고한 명부</h2>
-            <span className={`chip${allChecked ? ' chip-blue' : ''}`}>
-              명부 {roster.length}명 · 확인 {checked.length}명
+            <h2 id="roster-title">우리 배 선원</h2>
+            <span className={`chip${checked.length > 0 ? ' chip-blue' : ''}`}>
+              등록 {roster.length}명 · 오늘 {checked.length}명
             </span>
           </div>
-          <ul className="check-list">
-            {roster.map((m) => (
-              <li key={m.id}>
-                <label className={`check-row${checked.includes(m.id) ? ' is-on' : ''}`}>
-                  <input type="checkbox" checked={checked.includes(m.id)} onChange={() => toggle(m.id)} />
-                  <span className="crew-avatar" aria-hidden="true">
-                    {m.name.charAt(0)}
-                  </span>
-                  <span className="crew-info">
-                    <strong>{m.name}</strong>
-                    <span>
-                      {m.role} · {m.nationality}
+          {roster.length === 0 ? (
+            <p className="empty">등록된 선원이 없어요. 최초 승선원 등록부터 해 주세요.</p>
+          ) : (
+            <ul className="check-list">
+              {roster.map((m) => (
+                <li key={m.id}>
+                  <label className={`check-row${checked.includes(m.id) ? ' is-on' : ''}`}>
+                    <input type="checkbox" checked={checked.includes(m.id)} onChange={() => toggle(m.id)} />
+                    <span className="crew-avatar" aria-hidden="true">
+                      {m.name.charAt(0)}
                     </span>
-                  </span>
-                  <span className="check-state">{checked.includes(m.id) ? '탔어요' : '확인 전'}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
+                    <span className="crew-info">
+                      <strong>{m.name}</strong>
+                      <span>
+                        {m.role} · {m.nationality}
+                      </span>
+                    </span>
+                    <span className="check-state">{checked.includes(m.id) ? '왔어요' : '체크 전'}</span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
 
         <section className="card" aria-labelledby="extra-title">
-          <h2 id="extra-title">명부에 없는 사람도 탔나요?</h2>
+          <h2 id="extra-title">명단에 없는 사람도 왔나요?</h2>
           <div className="segmented" role="radiogroup" aria-labelledby="extra-title">
             <button type="button" role="radio" aria-checked={extra === 'no'} onClick={() => setExtra('no')}>
               아니요
             </button>
             <button type="button" role="radio" aria-checked={extra === 'yes'} onClick={() => setExtra('yes')}>
-              네, 더 탔어요
+              네, 추가할게요
             </button>
           </div>
         </section>
 
-        {mismatch && (
-          <section className="mismatch" role="alert">
-            <Icon name="bell" size={20} />
-            <div>
-              <strong>명부와 실제 인원이 달라요</strong>
-              <ul>
-                {missing.length > 0 && <li>안 탄 사람: {missing.map((m) => m.name).join(', ')}</li>}
-                {extra === 'yes' && <li>명부에 없는 사람이 탔어요</li>}
-              </ul>
-              <p>변동 신고로 명부를 먼저 고친 뒤 출항해 주세요.</p>
+        {newcomers.length > 0 && (
+          <section className="card" aria-labelledby="added-title">
+            <div className="card-head">
+              <h2 id="added-title">처음 온 사람</h2>
+              <span className="chip chip-blue">{newcomers.length}명</span>
             </div>
+            <ul className="crew-list">
+              {newcomers.map((m, i) => (
+                <CrewCard
+                  key={`${m.name}-${i}`}
+                  member={m}
+                  onRemove={() => setAdded((prev) => prev.filter((_, j) => j !== i))}
+                />
+              ))}
+            </ul>
           </section>
         )}
-
-        {mismatch ? (
-          <Button
-            onClick={() =>
-              fixMismatch(
-                roster.length,
-                missing.map((m) => m.id),
-                extra === 'yes',
-              )
-            }
-          >
-            변동 신고로 명부 고치기
-          </Button>
-        ) : (
-          <Button onClick={submit}>명부대로 탔어요 · 출항하기</Button>
+        {extra === 'yes' && (
+          <CrewAddForm title="처음 온 사람 추가" onAdd={addCrew} onError={(m) => showToast(m, 'error')} />
         )}
+        {newcomers.length > 0 && <ConsentCheck count={newcomers.length} checked={consent} onChange={setConsent} />}
+
+        {total > 0 && absent > 0 && (
+          <p className="info-note" role="note">
+            체크 안 한 {absent}명은 오늘 명부에서 빠져요. 따로 신고하지 않아도 돼요.
+          </p>
+        )}
+
+        <Button onClick={submit}>{total > 0 ? `오늘 ${total}명 신고하고 출항하기` : '신고하고 출항하기'}</Button>
       </div>
     </div>
   )

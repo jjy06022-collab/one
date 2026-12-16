@@ -10,7 +10,7 @@ export const SAMPLE_STATS = {
   /** 접수된 신고 수 */
   reports: 1632,
   /** 하선 사유별 인원 */
-  reasons: { '계약 만료': 186, '휴가·귀향': 121, '부상·질병': 24, '연락 두절': 43, 기타: 18 } satisfies Record<
+  reasons: { '계약 만료': 186, '귀향·귀국': 121, '부상·질병': 24, '연락 두절': 43, 기타: 18 } satisfies Record<
     DisembarkReason,
     number
   >,
@@ -19,6 +19,6 @@ export const SAMPLE_STATS = {
     string,
     number
   >,
-  /** 출항 전 승선 확인 — 명부와 일치 / 불일치 발견(변동 신고로 고친 뒤 출항) */
-  checks: { matched: 2766, mismatched: 74 },
+  /** 승선 체크 — 지난 출항과 탄 사람이 같음 / 달라짐(체크로 바로 반영) */
+  checks: { same: 2418, changed: 422 },
 }
