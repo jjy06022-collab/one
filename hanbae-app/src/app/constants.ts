@@ -1,4 +1,4 @@
-import type { CrewMember, DisembarkReason, Notice, Report, ScreenId, TabId, Vessel } from './types'
+import type { CrewMember, Notice, Report, ScreenId, TabId, Vessel } from './types'
 
 export const SERVICE_NAME = '한배'
 export const SLOGAN = '승선원 신고, 한 곳에서.'
@@ -81,10 +81,7 @@ export const CREW_ROLES = ['선장', '기관장', '갑판장', '갑판원', '기
 
 export const NATIONALITIES = ['한국', '베트남', '인도네시아', '필리핀', '미얀마', '스리랑카', '중국', '기타'] as const
 
-/** 하선 사유 — 계약 만료·귀국은 정상 교체, 연락 두절은 이탈 의심 */
-export const DISEMBARK_REASONS: readonly DisembarkReason[] = ['계약 만료', '귀향·귀국', '부상·질병', '연락 두절', '기타']
-
-export const REPORT_TYPE_LABEL = { initial: '최초 등록', boarding: '오늘 승선 신고', change: '명단 변경' } as const
+export const REPORT_TYPE_LABEL = { initial: '최초 등록', boarding: '승선 신고', change: '명단 변경' } as const
 
 /** 완료·알림 문구 (조사까지 맞춘 전체 이름) */
 /** 처리 상태 배지 색 — 접수 완료/처리 중(파랑) · 처리 완료(초록) */
@@ -94,7 +91,7 @@ export const STATUS_TONE: Record<Report['status'], string> = {
   '처리 완료': ' is-done',
 }
 
-export const REPORT_TITLE = { initial: '최초 승선원 등록이', boarding: '오늘 승선 신고가', change: '선원 명단 변경이' } as const
+export const REPORT_TITLE = { initial: '최초 승선원 등록이', boarding: '승선 신고가', change: '선원 명단 변경이' } as const
 
 export const TABS: { id: TabId; label: string }[] = [
   { id: 'home', label: '홈' },

@@ -91,26 +91,15 @@ export interface CrewMember {
   aboard: boolean
   /** 그만둬서 명단에서 뺀 선원 */
   left?: boolean
+  /** 오늘만 타는 일일 선원 — 입항하면 명단에서 빠짐 */
+  daily?: boolean
 }
 
 /** 승선원 입력값 (id·승선 여부 제외) */
 export type CrewInput = Omit<CrewMember, 'id' | 'aboard' | 'left'>
 
-/** initial: 선원 명단 최초 등록 · boarding: 출항 날 승선 체크로 보내는 오늘 승선 신고 · change: 명단 변경 */
+/** initial: 선원 명단 최초 등록 · boarding: 출항 승선 체크로 보내는 승선 신고 · change: 명단 변경 */
 export type ReportType = 'initial' | 'boarding' | 'change'
-
-/** 하선 사유 */
-export type DisembarkReason = '계약 만료' | '귀향·귀국' | '부상·질병' | '연락 두절' | '기타'
-
-/** 하선 기록 — 이름·주민등록번호 없이 통계에 쓸 값만 (가명 처리된 형태) */
-export interface DisembarkRecord {
-  date: string
-  reason: DisembarkReason
-  nationality: string
-  role: string
-  fishery?: string
-  port: string
-}
 
 export interface Report {
   id: string
@@ -134,6 +123,8 @@ export interface Voyage {
 export interface BoardingCheck {
   date: string
   crewCount: number
+  /** 그중 오늘만 타는 일일 선원 수 */
+  daily: number
   changed: boolean
 }
 
@@ -143,8 +134,6 @@ export interface BoardingCheck {
  */
 export interface CrewChange {
   disembark: string[]
-  /** 하선 사유 (승선원 id → 사유) — 해경 서식에는 없는 칸. 이 앱이 새로 쌓는 데이터 */
-  reasons: Record<string, DisembarkReason>
   reboard: string[]
   added: CrewInput[]
   fishery?: string
@@ -182,8 +171,6 @@ export interface AppState {
   reports: Report[]
   lastSubmission: Submission | null
   notices: Notice[]
-  /** 하선 기록 — 기관용 데이터 패널에서 집계 */
-  disembarks: DisembarkRecord[]
   /** 출항·입항 상태 */
   voyage: Voyage
   /** 승선 체크 기록 */

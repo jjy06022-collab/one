@@ -33,7 +33,6 @@ const initialState: AppState = {
   crew: INITIAL_CREW,
   reports: INITIAL_REPORTS,
   notices: INITIAL_NOTICES,
-  disembarks: [],
   voyage: { status: 'port' },
   checks: [],
   lastAboard: ['c1', 'c2', 'c3', 'c4', 'c5'],
@@ -64,8 +63,8 @@ const receiptNo = (d: Date, seq: number) =>
 const newCrew = (list: CrewInput[], aboard = false): CrewMember[] =>
   list.map((c, i) => ({ ...c, id: `c${Date.now()}-${i}`, aboard }))
 
-/** 명단에 있는(그만두지 않은) 선원 */
-export const registeredCrew = (crew: CrewMember[]) => crew.filter((m) => !m.left)
+/** 명단에 있는 선원 — 그만둔 사람과 오늘만 타는 일일 선원은 뺌 */
+export const registeredCrew = (crew: CrewMember[]) => crew.filter((m) => !m.left && !m.daily)
 
 /** 명단 변경 요약 문구 — 예: 추가 1명 · 제외 1명 · 업종 변경 */
 export function describeChange(change: CrewChange) {
@@ -180,24 +179,10 @@ function reducer(state: AppState, action: Action): AppState {
         ...(fishery && { fishery }),
         ...(avgFishingDays && { avgFishingDays }),
       }
-      // 하선 기록 — 이름·번호는 빼고 통계에 쓸 값만 남김
-      const disembarks = state.crew
-        .filter((m) => disembark.includes(m.id))
-        .map((m) => ({
-          date: formatDate(action.date),
-          reason: action.change.reasons[m.id] ?? '기타',
-          nationality: m.nationality,
-          role: m.role,
-          fishery: vessel.fishery,
-          port: vessel.port,
-        }))
-      return {
-        ...addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew }),
-        disembarks: [...state.disembarks, ...disembarks],
-      }
+      return addReport(state, 'change', describeChange(action.change), action.date, { vessel, crew })
     }
     case 'depart': {
-      // 승선 체크가 곧 오늘의 승선 신고 — 체크한 사람만 해경 명부로 감
+      // 승선 체크가 곧 이번 출항의 승선 신고 — 체크한 사람만 해경 명부로 감
       const since = `${pad(action.date.getHours())}:${pad(action.date.getMinutes())}`
       const crew = [
         ...state.crew.map((m) => ({ ...m, aboard: action.ids.includes(m.id) })),
@@ -208,17 +193,22 @@ function reducer(state: AppState, action: Action): AppState {
         state.lastAboard.length > 0 &&
         (aboard.length !== state.lastAboard.length || aboard.some((id) => !state.lastAboard.includes(id)))
       return {
-        ...addReport(state, 'boarding', `오늘 ${aboard.length}명 승선 · ${since} 출항`, action.date, {
+        ...addReport(state, 'boarding', `${aboard.length}명 승선 · ${since} 출항`, action.date, {
           vessel: state.vessel,
           crew,
         }),
         voyage: { status: 'sea', since, crewCount: aboard.length },
-        checks: [...state.checks, { date: formatDate(action.date), crewCount: aboard.length, changed }],
+        checks: [...state.checks, { date: formatDate(action.date), crewCount: aboard.length, daily: action.added.filter((m) => m.daily).length, changed }],
         lastAboard: aboard,
       }
     }
     case 'arrive':
-      return { ...state, voyage: { status: 'port' }, crew: state.crew.map((m) => ({ ...m, aboard: false })) }
+      // 입항하면 모두 내린 것 — 체크를 비우고 일일 선원은 명단에서 뺌 (같은 날 다시 나가면 새로 체크)
+      return {
+        ...state,
+        voyage: { status: 'port' },
+        crew: state.crew.filter((m) => !m.daily).map((m) => ({ ...m, aboard: false })),
+      }
     case 'readAllNotices':
       return state.notices.some((n) => !n.read)
         ? { ...state, notices: state.notices.map((n) => ({ ...n, read: true })) }

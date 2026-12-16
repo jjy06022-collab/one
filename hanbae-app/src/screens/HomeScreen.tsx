@@ -32,7 +32,7 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
   const { vessel, crew, reports, captain } = state
   const atSea = voyage.status === 'sea'
   const registered = registeredCrew(crew)
-  const crewCount = atSea ? registered.filter((m) => m.aboard).length : registered.length
+  const crewCount = atSea ? crew.filter((m) => m.aboard).length : registered.length
   const recent = reports[0]
 
   return (
@@ -97,7 +97,7 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
           <span className="emergency-number">122</span>
         </button>
 
-        {/* 출항·입항 — 출항 날 온 사람만 체크하면 오늘의 승선 신고가 됨 */}
+        {/* 출항·입항 — 나갈 때마다 온 사람만 체크하면 승선 신고가 됨 */}
         <section className="card" aria-labelledby="voyage-title">
           <h2 id="voyage-title" className="card-title">
             출항·입항
@@ -109,8 +109,8 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
                   <Icon name="ship" />
                 </span>
                 <span className="action-text">
-                  <strong>오늘 승선 체크</strong>
-                  <span>온 사람만 체크하고 출항해요</span>
+                  <strong>출항 승선 체크</strong>
+                  <span>나갈 때마다 온 사람만 체크해요</span>
                 </span>
                 <Icon name="chevron" size={20} />
               </button>
@@ -121,7 +121,7 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
                 </span>
                 <span className="action-text">
                   <strong>출항 중 · {voyage.since} 출항</strong>
-                  <span>오늘 {voyage.crewCount}명 승선 신고 완료</span>
+                  <span>{voyage.crewCount}명 승선 신고 완료</span>
                 </span>
                 <button type="button" className="toggle-btn" onClick={arrive}>
                   입항
@@ -153,7 +153,7 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
               </span>
               <span className="action-text">
                 <strong>선원 명단 관리</strong>
-                <span>새로 오거나 그만둔 선원을 고쳐요</span>
+                <span>계속 일하는 선원을 넣고 빼요</span>
               </span>
               <Icon name="chevron" size={20} />
             </button>

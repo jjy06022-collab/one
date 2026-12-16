@@ -1,4 +1,4 @@
-import { DISEMBARK_REASONS, INITIAL_REPORTS, NATIONALITIES } from '../app/constants'
+import { INITIAL_REPORTS, NATIONALITIES } from '../app/constants'
 import { registeredCrew } from '../app/store'
 import type { AppState } from '../app/types'
 import { SAMPLE_STATS } from './sampleStats'
@@ -38,19 +38,20 @@ function Bars({ rows, unit }: { rows: Row[]; unit: string }) {
 
 /**
  * 목업 밖 기관용 패널 — 이 앱이 쌓는 데이터를 해경·정책 기관 관점에서 집계해 보여 줌
- * 가상 예시(어선 120척 · 6개월) 위에, 목업에서 한 신고·하선이 바로 더해짐 (+N 표시)
+ * 가상 예시(어선 120척 · 6개월) 위에, 목업에서 한 신고가 바로 더해짐 (+N 표시)
  */
 export default function DataPanel({ state }: { state: AppState }) {
   // 목업에서 새로 한 신고 (처음부터 있던 예시 신고는 제외)
   const liveReports = state.reports.slice(0, state.reports.length - INITIAL_REPORTS.length)
 
-  // 하선 사유
-  const reasonRows: Row[] = DISEMBARK_REASONS.map((reason) => {
-    const live = state.disembarks.filter((d) => d.reason === reason).length
-    return { label: reason, value: SAMPLE_STATS.reasons[reason] + live, live }
-  })
-  const disembarkTotal = reasonRows.reduce((s, r) => s + r.value, 0)
-  const runaway = reasonRows.find((r) => r.label === '연락 두절')!.value
+  // 선원 구분 — 출항 때마다 체크한 인원(연인원)
+  const liveDaily = state.checks.reduce((s, c) => s + c.daily, 0)
+  const liveRegular = state.checks.reduce((s, c) => s + c.crewCount - c.daily, 0)
+  const kindRows: Row[] = [
+    { label: '계속 일함', value: SAMPLE_STATS.boardings.regular + liveRegular, live: liveRegular },
+    { label: '오늘만', value: SAMPLE_STATS.boardings.daily + liveDaily, live: liveDaily },
+  ]
+  const boardingTotal = kindRows[0].value + kindRows[1].value
 
   // 국적 — 예시 어선들 + 목업 어선에 등록된 선원
   const aboard = registeredCrew(state.crew)
@@ -61,7 +62,7 @@ export default function DataPanel({ state }: { state: AppState }) {
   const crewTotal = nationRows.reduce((s, r) => s + r.value, 0)
   const foreign = crewTotal - (nationRows.find((r) => r.label === '한국')?.value ?? 0)
 
-  // 오늘 승선 체크 — 지난 출항과 탄 사람이 달라졌는지
+  // 출항 승선 체크 — 지난 출항과 탄 사람이 달라졌는지
   const liveChanged = state.checks.filter((c) => c.changed).length
   const liveSame = state.checks.length - liveChanged
   const checkRows: Row[] = [
@@ -95,7 +96,7 @@ export default function DataPanel({ state }: { state: AppState }) {
         <div className="data-kpi">
           <dt>접수된 신고</dt>
           <dd>{(SAMPLE_STATS.reports + liveReports.length).toLocaleString()}건</dd>
-          <small>최초 등록 + 오늘 승선 + 명단 변경</small>
+          <small>최초 등록 + 승선 신고 + 명단 변경</small>
         </div>
         <div className="data-kpi">
           <dt>외국인 선원 비율</dt>
@@ -105,10 +106,10 @@ export default function DataPanel({ state }: { state: AppState }) {
           </small>
         </div>
         <div className="data-kpi">
-          <dt>하선 중 연락 두절</dt>
-          <dd>{((runaway / disembarkTotal) * 100).toFixed(1)}%</dd>
+          <dt>일일 선원 비율</dt>
+          <dd>{((kindRows[1].value / boardingTotal) * 100).toFixed(1)}%</dd>
           <small>
-            하선 {disembarkTotal.toLocaleString()}명 중 {runaway}명 · 이탈 의심
+            승선 {boardingTotal.toLocaleString()}명(연인원) 중 {kindRows[1].value.toLocaleString()}명
           </small>
         </div>
       </dl>
@@ -116,23 +117,22 @@ export default function DataPanel({ state }: { state: AppState }) {
       <div className="data-grid">
         <section className="data-block" aria-labelledby="data-check">
           <h3 id="data-check">
-            오늘 승선 체크 결과 <span className="data-tag">1순위</span>
+            출항 승선 체크 결과 <span className="data-tag">1순위</span>
           </h3>
           <p>지난 출항과 탄 사람이 달라졌는지</p>
           <Bars rows={checkRows} unit="번" />
           <p className="data-use">
-            <strong>1순위 활용 · 구조</strong> 명부가 오늘 탄 사람 그대로라 사고 때 해경이 명부만 보고 찾아야 할 인원과 신원을 바로
+            <strong>1순위 활용 · 구조</strong> 명부가 실제로 탄 사람 그대로라 사고 때 해경이 명부만 보고 찾아야 할 인원과 신원을 바로
             확인해 수색 범위를 곧바로 정할 수 있어요. 인원이 자주 바뀌는 항구를 찾아 안내·점검 우선순위도 정해요.
           </p>
         </section>
 
-        <section className="data-block" aria-labelledby="data-reason">
-          <h3 id="data-reason">하선 사유</h3>
-          <p>그만둔 선원을 명단에서 뺄 때 고른 사유 · 해경 서식에는 없는 칸</p>
-          <Bars rows={reasonRows} unit="명" />
+        <section className="data-block" aria-labelledby="data-kind">
+          <h3 id="data-kind">계속 일하는 선원 · 일일 선원</h3>
+          <p>출항 때마다 체크한 인원을 모두 더한 수</p>
+          <Bars rows={kindRows} unit="명" />
           <p className="data-use">
-            <strong>활용</strong> 연락 두절이 많은 업종·항구·시기를 찾아 외국인 선원 이탈 예방 상담과 고용 정책의 근거로
-            써요.
+            <strong>활용</strong> 처음 타는 일일 선원이 많은 항구와 시기를 찾아 승선 전 안전교육을 먼저 챙겨요.
           </p>
         </section>
 
@@ -147,7 +147,7 @@ export default function DataPanel({ state }: { state: AppState }) {
       </div>
 
       <p className="data-privacy">
-        이름·주민등록번호·연락처는 집계에 쓰지 않아요. 사유·국적·직책·업종·항구·날짜처럼 누구인지 알 수 없는 값만 모아
+        이름·주민등록번호·연락처는 집계에 쓰지 않아요. 국적·직책·업종·항구·날짜처럼 누구인지 알 수 없는 값만 모아
         통계로 써요.
       </p>
     </section>

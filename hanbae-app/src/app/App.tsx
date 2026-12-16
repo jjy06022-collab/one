@@ -107,7 +107,7 @@ export default function App() {
         {emergencyOpen && (
           <EmergencySheet
             vesselName={state.vessel.name}
-            crewCount={registeredCrew(state.crew).filter((m) => state.voyage.status === 'port' || m.aboard).length}
+            crewCount={state.voyage.status === 'sea' ? state.crew.filter((m) => m.aboard).length : registeredCrew(state.crew).length}
             voyage={state.voyage}
             onClose={closeEmergency}
           />

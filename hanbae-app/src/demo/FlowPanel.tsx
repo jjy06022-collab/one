@@ -50,7 +50,7 @@ const FLOWS: FlowRow[] = [
     ],
   },
   {
-    title: '오늘 승선 체크',
+    title: '출항 승선 체크',
     sequence: true,
     nodes: [
       { label: '홈', screen: 'home' },

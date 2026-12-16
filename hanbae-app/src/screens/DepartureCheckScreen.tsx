@@ -9,9 +9,10 @@ import { checkCrewList, sameId } from '../app/utils'
 import type { CrewInput } from '../app/types'
 
 /**
- * 오늘 승선 체크 — 미리 등록한 선원 명단에서 온 사람만 체크하고 출항 (출석 체크)
- * 처음에는 모두 체크가 꺼져 있고, 체크한 사람이 그대로 오늘의 승선 신고가 됨.
- * 안 온 사람은 따로 신고하지 않아도 되고, 처음 온 사람은 여기서 바로 명단에 추가.
+ * 출항 승선 체크 — 미리 등록한 선원 명단에서 온 사람만 체크하고 출항 (출석 체크)
+ * 처음에는 모두 체크가 꺼져 있고, 체크한 사람이 그대로 이번 출항의 승선 신고가 됨.
+ * 안 온 사람은 따로 신고하지 않아도 되고, 처음 온 사람은 여기서 바로 추가
+ * (오늘만 타는 일일 선원은 입항하면 빠지고, 계속 일할 사람은 선원 명단에 남음).
  */
 export default function DepartureCheckScreen({ store }: { store: AppStore }) {
   const { state, navigate, depart, showToast } = store
@@ -20,6 +21,8 @@ export default function DepartureCheckScreen({ store }: { store: AppStore }) {
   // 명단에 없는 사람도 왔는지 — 답을 골라야 출항 가능 (신고 8명·실제 11명 같은 일을 막는 칸)
   const [extra, setExtra] = useState<'yes' | 'no' | null>(null)
   const [added, setAdded] = useState<CrewInput[]>([])
+  // 추가할 사람이 오늘만 타는 일일 선원인지
+  const [daily, setDaily] = useState(true)
   const [consent, setConsent] = useState(false)
 
   const newcomers = extra === 'yes' ? added : []
@@ -29,7 +32,7 @@ export default function DepartureCheckScreen({ store }: { store: AppStore }) {
   if (state.voyage.status === 'sea') {
     return (
       <div className="screen">
-        <Header title="오늘 승선 체크" onBack={() => navigate('home')} />
+        <Header title="출항 승선 체크" onBack={() => navigate('home')} />
         <div className="screen-body stack">
           <p className="empty">이미 {state.voyage.crewCount}명으로 신고하고 출항했어요. 입항한 뒤 다시 체크할 수 있어요.</p>
           <Button onClick={() => navigate('home')}>홈으로 이동</Button>
@@ -55,12 +58,12 @@ export default function DepartureCheckScreen({ store }: { store: AppStore }) {
       showToast(duplicate, 'error')
       return false
     }
-    setAdded((prev) => [...prev, member])
-    showToast(`${member.name} 님을 오늘 승선에 추가했어요.`)
+    setAdded((prev) => [...prev, { ...member, daily }])
+    showToast(`${member.name} 님을 추가했어요.`)
   }
 
   function submit() {
-    if (total === 0) return showToast('오늘 온 사람을 체크해 주세요.', 'error')
+    if (total === 0) return showToast('타는 사람을 체크해 주세요.', 'error')
     if (extra === null) return showToast('명단에 없는 사람도 왔는지 골라 주세요.', 'error')
     if (extra === 'yes' && added.length === 0) return showToast('처음 온 사람을 추가해 주세요.', 'error')
     const aboard = [...roster.filter((m) => checked.includes(m.id)), ...newcomers]
@@ -72,18 +75,18 @@ export default function DepartureCheckScreen({ store }: { store: AppStore }) {
 
   return (
     <div className="screen">
-      <Header title="오늘 승선 체크" onBack={() => navigate('home')} />
+      <Header title="출항 승선 체크" onBack={() => navigate('home')} />
       <div className="screen-body stack">
         <div>
-          <h2 className="section-title">오늘 온 사람만 체크해 주세요</h2>
-          <p className="muted">체크한 사람이 그대로 오늘의 승선 신고가 돼요.</p>
+          <h2 className="section-title">이번에 타는 사람만 체크해 주세요</h2>
+          <p className="muted">나갈 때마다 체크하면 그대로 승선 신고가 돼요.</p>
         </div>
 
         <section className="card" aria-labelledby="roster-title">
           <div className="card-head">
             <h2 id="roster-title">우리 배 선원</h2>
             <span className={`chip${checked.length > 0 ? ' chip-blue' : ''}`}>
-              등록 {roster.length}명 · 오늘 {checked.length}명
+              등록 {roster.length}명 · 체크 {checked.length}명
             </span>
           </div>
           {roster.length === 0 ? (
@@ -134,6 +137,7 @@ export default function DepartureCheckScreen({ store }: { store: AppStore }) {
                 <CrewCard
                   key={`${m.name}-${i}`}
                   member={m}
+                  tag={m.daily ? { label: '오늘만', tone: 'gray' } : { label: '계속', tone: 'blue' }}
                   onRemove={() => setAdded((prev) => prev.filter((_, j) => j !== i))}
                 />
               ))}
@@ -141,17 +145,33 @@ export default function DepartureCheckScreen({ store }: { store: AppStore }) {
           </section>
         )}
         {extra === 'yes' && (
-          <CrewAddForm title="처음 온 사람 추가" onAdd={addCrew} onError={(m) => showToast(m, 'error')} />
+          <>
+            <section className="card" aria-labelledby="kind-title">
+              <h2 id="kind-title">오늘만 타나요, 계속 일하나요?</h2>
+              <div className="segmented" role="radiogroup" aria-labelledby="kind-title">
+                <button type="button" role="radio" aria-checked={daily} onClick={() => setDaily(true)}>
+                  오늘만 타요
+                </button>
+                <button type="button" role="radio" aria-checked={!daily} onClick={() => setDaily(false)}>
+                  계속 일해요
+                </button>
+              </div>
+              <p className="muted">
+                {daily ? '입항하면 명단에서 자동으로 빠져요.' : '선원 명단에 남아서 다음부터는 체크만 하면 돼요.'}
+              </p>
+            </section>
+            <CrewAddForm title="처음 온 사람 추가" onAdd={addCrew} onError={(m) => showToast(m, 'error')} />
+          </>
         )}
         {newcomers.length > 0 && <ConsentCheck count={newcomers.length} checked={consent} onChange={setConsent} />}
 
         {total > 0 && absent > 0 && (
           <p className="info-note" role="note">
-            체크 안 한 {absent}명은 오늘 명부에서 빠져요. 따로 신고하지 않아도 돼요.
+            체크 안 한 {absent}명은 이번 명부에서 빠져요. 따로 신고하지 않아도 돼요.
           </p>
         )}
 
-        <Button onClick={submit}>{total > 0 ? `오늘 ${total}명 신고하고 출항하기` : '신고하고 출항하기'}</Button>
+        <Button onClick={submit}>{total > 0 ? `${total}명 신고하고 출항하기` : '신고하고 출항하기'}</Button>
       </div>
     </div>
   )

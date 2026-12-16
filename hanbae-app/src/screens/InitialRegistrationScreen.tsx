@@ -11,7 +11,7 @@ import Icon from '../components/Icon'
 import { FISHERY_TYPES, SAMPLE_CAPTAIN } from '../app/constants'
 import { PORT_OPTION_GROUPS } from '../app/ports'
 import { checkCrewList, digitsOnly, formatIdNumber, sameId, formatPhone, isValidPersonId, maskIdNumber, maskPhone } from '../app/utils'
-import type { AppStore } from '../app/store'
+import { registeredCrew, type AppStore } from '../app/store'
 import type { CrewInput } from '../app/types'
 
 /**
@@ -107,7 +107,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
   // ③ 승선원 명부
   const [crew, setCrew] = useState<CrewInput[]>(() =>
-    prefill && step > 1 ? state.crew.map(({ id: _id, aboard: _aboard, left: _left, ...rest }) => rest) : [],
+    prefill && step > 1 ? registeredCrew(state.crew).map(({ id: _id, aboard: _aboard, left: _left, daily: _daily, ...rest }) => rest) : [],
   )
 
   function goTo(next: number) {
@@ -373,7 +373,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
           <>
             <div>
               <h2 className="section-title">우리 배 선원을 모두 등록해 주세요</h2>
-              <p className="muted">처음 한 번만 넣으면 돼요. 출항 날에는 온 사람만 체크해요. 선장님도 포함해 주세요.</p>
+              <p className="muted">계속 일하는 선원을 처음 한 번만 넣어요. 나갈 때는 온 사람만 체크해요. 선장님도 포함해 주세요.</p>
             </div>
             <section className="card" aria-labelledby="added-title">
               <div className="card-head">

@@ -6,10 +6,10 @@ import Header from '../components/Header'
 import Stepper from '../components/Stepper'
 import CrewCard from '../components/CrewCard'
 import CrewAddForm from '../components/CrewAddForm'
-import { DISEMBARK_REASONS, FISHERY_TYPES } from '../app/constants'
+import { FISHERY_TYPES } from '../app/constants'
 import { describeChange, type AppStore } from '../app/store'
 import { checkCrewList, digitsOnly, sameId } from '../app/utils'
-import type { CrewChange, CrewInput, CrewMember, DisembarkReason } from '../app/types'
+import type { CrewChange, CrewInput, CrewMember } from '../app/types'
 
 const STEPS = ['변경 선택', '확인'] as const
 
@@ -20,7 +20,7 @@ const SAMPLE_ADDED: CrewInput[] = [
 
 /**
  * 선원 명단 관리 — ① 그만둔 선원 빼기·다시 넣기 + 새 선원 추가 + 업종·평균조업일수 변경 → ② 확인 → 제출
- * 매일 누가 탔는지는 '오늘 승선 체크'에서 하고, 여기서는 우리 배 선원 명단 자체를 고침
+ * 나갈 때마다 누가 타는지는 '출항 승선 체크'에서 하고, 여기서는 우리 배 선원 명단 자체를 고침
  * 선장은 뺄 수 없음 · 선장 1명 · 같은 선원 중복 불가 (최대승선인원은 그날 탄 사람 기준이라 승선 체크에서 검사)
  * 명단 여부를 뒤집을 사람만 `toggled`에 담음
  */
@@ -37,10 +37,6 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
   const [added, setAdded] = useState<CrewInput[]>(() => (prefill ? SAMPLE_ADDED : []))
   /** 새 선원의 개인정보 동의 확인 */
   const [consent, setConsent] = useState(false)
-  // 하선 사유 (승선원 id → 사유) — 예시로 바로 올 때는 계약 만료
-  const [reasons, setReasons] = useState<Record<string, DisembarkReason>>(() =>
-    prefill && toggled[0] ? { [toggled[0]]: '계약 만료' } : {},
-  )
   // 업종·평균조업일수 — 바뀐 경우에만 신고 내용에 들어감
   const [fishery, setFishery] = useState(state.vessel.fishery ?? '')
   const [avgDays, setAvgDays] = useState(String(state.vessel.avgFishingDays ?? ''))
@@ -56,7 +52,6 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
   const change: CrewChange = {
     disembark: disembark.map((m) => m.id),
     reboard: reboard.map((m) => m.id),
-    reasons: Object.fromEntries(disembark.filter((m) => reasons[m.id]).map((m) => [m.id, reasons[m.id]])),
     added,
     ...(fisheryChanged && { fishery }),
     ...(avgDaysChanged && { avgFishingDays: avgDaysNum }),
@@ -99,8 +94,6 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
   function next() {
     if (changeCount === 0) return showToast('바꿀 내용을 1건 이상 골라 주세요.', 'error')
     if (afterCount === 0) return showToast('선원이 1명 이상 남아 있어야 해요.', 'error')
-    const noReason = disembark.find((m) => !reasons[m.id])
-    if (noReason) return showToast(`${noReason.name} 님을 빼는 이유를 골라 주세요.`, 'error')
     if (avgDays !== '' && (!Number.isInteger(avgDaysNum) || avgDaysNum < 1 || avgDaysNum > 365))
       return showToast('평균조업일수를 일 단위 숫자로 입력해 주세요.', 'error')
     const problem = checkCrewList(afterList)
@@ -130,7 +123,7 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
         {step === 0 && (
           <>
             <h2 className="section-title">우리 배 선원이 바뀌었나요?</h2>
-            <p className="muted">그만둔 선원은 빼고, 새로 온 선원은 추가해요. 오늘 안 온 사람은 승선 체크에서 비워 두면 돼요.</p>
+            <p className="muted">계속 일하는 선원만 관리해요. 오늘 안 온 사람이나 일일 알바는 출항 승선 체크에서 하면 돼요.</p>
 
             <section className="card" aria-labelledby="current-title">
               <div className="card-head">
@@ -179,25 +172,6 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
                 </ul>
               )}
             </section>
-
-            {disembark.length > 0 && (
-              <section className="card form" aria-labelledby="reason-title">
-                <div>
-                  <h2 id="reason-title">하선 사유</h2>
-                  <p className="muted">명단에서 빼는 이유를 골라 주세요. 이름 없이 통계로만 쓰여요.</p>
-                </div>
-                {disembark.map((m) => (
-                  <SelectField
-                    key={m.id}
-                    label={`${m.name} · ${m.role}`}
-                    options={DISEMBARK_REASONS}
-                    placeholder="사유 선택"
-                    value={reasons[m.id] ?? ''}
-                    onChange={(e) => setReasons((prev) => ({ ...prev, [m.id]: e.target.value as DisembarkReason }))}
-                  />
-                ))}
-              </section>
-            )}
 
             {added.length > 0 && (
               <section className="card" aria-labelledby="added-title">
@@ -302,7 +276,7 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
                 <h2 id="off-title">명단에서 제외</h2>
                 <ul className="crew-list">
                   {disembark.map((m) => (
-                    <CrewCard key={m.id} member={m} tag={{ label: reasons[m.id], tone: 'red' }} />
+                    <CrewCard key={m.id} member={m} muted />
                   ))}
                 </ul>
               </section>

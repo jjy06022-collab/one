@@ -4,17 +4,17 @@ import CrewCard from '../components/CrewCard'
 import Icon from '../components/Icon'
 import { registeredCrew, type AppStore } from '../app/store'
 
-/** 승선원 탭 — 우리 배 선원 명단. 출항 중이면 오늘 탄 사람과 안 탄 사람으로 나눠 보여 줌 */
+/** 승선원 탭 — 우리 배 선원 명단. 출항 중이면 이번에 탄 사람과 안 탄 사람으로 나눠 보여 줌 */
 export default function CrewScreen({ store }: { store: AppStore }) {
   const { state, navigate } = store
   const atSea = state.voyage.status === 'sea'
   const registered = registeredCrew(state.crew)
-  const aboard = registered.filter((m) => m.aboard)
+  const aboard = state.crew.filter((m) => m.aboard)
   const groups = [
     ...(atSea
       ? [
-          { id: 'aboard', title: '오늘 승선', list: aboard, muted: false },
-          { id: 'absent', title: '오늘 안 탐', list: registered.filter((m) => !m.aboard), muted: true },
+          { id: 'aboard', title: '승선 중', list: aboard, muted: false },
+          { id: 'absent', title: '이번에 안 탐', list: registered.filter((m) => !m.aboard), muted: true },
         ]
       : [{ id: 'registered', title: '우리 배 선원', list: registered, muted: false }]),
     { id: 'left', title: '그만둔 선원', list: state.crew.filter((m) => m.left), muted: true },
@@ -51,7 +51,12 @@ export default function CrewScreen({ store }: { store: AppStore }) {
                 </div>
                 <ul className="crew-list">
                   {g.list.map((m) => (
-                    <CrewCard key={m.id} member={m} muted={g.muted} />
+                    <CrewCard
+                      key={m.id}
+                      member={m}
+                      muted={g.muted}
+                      tag={m.daily ? { label: '오늘만', tone: 'gray' } : undefined}
+                    />
                   ))}
                 </ul>
               </section>
