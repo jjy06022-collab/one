@@ -8,18 +8,18 @@ import Stepper from '../components/Stepper'
 import CrewCard from '../components/CrewCard'
 import CrewAddForm from '../components/CrewAddForm'
 import Icon from '../components/Icon'
-import { FISHERY_TYPES, SAMPLE_CAPTAIN } from '../app/constants'
+import { FISHERY_TYPES, INITIAL_CREW, SAMPLE_CAPTAIN } from '../app/constants'
 import { PORT_OPTION_GROUPS } from '../app/ports'
 import { checkCrewList, digitsOnly, formatIdNumber, sameId, formatPhone, isValidPersonId, maskIdNumber, maskPhone } from '../app/utils'
 import { registeredCrew, type AppStore } from '../app/store'
 import type { CrewInput } from '../app/types'
 
 /**
- * 최초 승선원 등록 — [별지 제1호서식] 어선출입항신고(확인)서 중 처음 한 번 등록하는 칸
+ * 선원 명단 등록 — [별지 제1호서식] 어선출입항신고(확인)서 중 처음 한 번 등록하는 칸
  * 앞쪽: 어선 소유자 · 선장 · 어선의 제원 · 평균조업일수 / 뒤쪽: 승선원 명부
  * 출항·입항 일시, 조업 해역처럼 항해마다 바뀌는 칸은 출입항 신고 때 적는 내용이라 받지 않음.
  */
-const STEPS = ['선장·소유자', '어선 제원', '승선원 명부', '확인'] as const
+const STEPS = ['선장·소유자', '어선 제원', '선원 명단', '확인'] as const
 
 interface PersonForm {
   name: string
@@ -107,7 +107,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
   // ③ 승선원 명부
   const [crew, setCrew] = useState<CrewInput[]>(() =>
-    prefill && step > 1 ? registeredCrew(state.crew).map(({ id: _id, aboard: _aboard, left: _left, daily: _daily, ...rest }) => rest) : [],
+    prefill && step > 1 ? (state.crew.length ? registeredCrew(state.crew) : INITIAL_CREW).map(({ id: _id, aboard: _aboard, left: _left, daily: _daily, ...rest }) => rest) : [],
   )
 
   function goTo(next: number) {
@@ -152,7 +152,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
 
   function addCrew(member: CrewInput) {
     if (crew.some((m) => sameId(m.idNumber, member.idNumber))) {
-      showToast('이미 명부에 있는 선원이에요.', 'error')
+      showToast('이미 명단에 있는 선원이에요.', 'error')
       return false
     }
     setCrew((prev) => [...prev, member])
@@ -162,11 +162,11 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
   function removeCrew(index: number) {
     const removed = crew[index]
     setCrew((prev) => prev.filter((_, i) => i !== index))
-    showToast(`${removed.name} 님을 명부에서 뺐어요.`)
+    showToast(`${removed.name} 님을 명단에서 뺐어요.`)
   }
 
   function confirmCrew() {
-    if (crew.length === 0) return showToast('승선원을 1명 이상 추가해 주세요.', 'error')
+    if (crew.length === 0) return showToast('선원을 1명 이상 추가해 주세요.', 'error')
     const problem = checkCrewList(crew)
     if (problem) return showToast(problem, 'error')
     goTo(3)
@@ -177,7 +177,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
   const [consent, setConsent] = useState(false)
 
   function submit() {
-    if (!consent) return showToast('승선원 개인정보 동의를 확인해 주세요.', 'error')
+    if (!consent) return showToast('선원 개인정보 동의를 확인해 주세요.', 'error')
     submitInitialRegistration(
       {
         ...state.vessel,
@@ -274,9 +274,22 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
     </dl>
   )
 
+  // 출항 중에 다시 등록하면 해경이 보는 승선 명부가 바뀌므로 막음
+  if (state.voyage.status === 'sea') {
+    return (
+      <div className="screen">
+        <Header title="선원 명단 등록" onBack={() => navigate('home')} />
+        <div className="screen-body stack">
+          <p className="empty">출항 중에는 선원 명단을 새로 등록할 수 없어요. 입항한 뒤에 해 주세요.</p>
+          <Button onClick={() => navigate('home')}>홈으로 이동</Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="screen">
-      <Header title="최초 승선원 등록" onBack={() => (step === 0 ? navigate('home') : goTo(step - 1))} />
+      <Header title="선원 명단 등록" onBack={() => (step === 0 ? navigate('home') : goTo(step - 1))} />
       <div className="screen-body stack">
         <Stepper steps={STEPS} current={step} />
 
@@ -377,11 +390,11 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
             </div>
             <section className="card" aria-labelledby="added-title">
               <div className="card-head">
-                <h2 id="added-title">승선원 명부</h2>
+                <h2 id="added-title">선원 명단</h2>
                 <span className="chip chip-blue">{crew.length}명</span>
               </div>
               {crew.length === 0 ? (
-                <p className="empty">아직 추가된 승선원이 없어요.</p>
+                <p className="empty">아직 추가된 선원이 없어요.</p>
               ) : (
                 <ul className="crew-list">
                   {crew.map((m, i) => (
@@ -391,7 +404,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
               )}
             </section>
 
-            <CrewAddForm title="승선원 추가" onAdd={addCrew} onError={(m) => showToast(m, 'error')} />
+            <CrewAddForm title="선원 추가" onAdd={addCrew} onError={(m) => showToast(m, 'error')} />
 
             <Button onClick={confirmCrew}>다음</Button>
           </>
@@ -449,7 +462,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
             </section>
 
             <section className="card" aria-labelledby="confirm-crew">
-              {editHead('confirm-crew', `승선원 명부 ${crew.length}명`, 2)}
+              {editHead('confirm-crew', `선원 명단 ${crew.length}명`, 2)}
               <ul className="crew-list">
                 {crew.map((m, i) => (
                   <CrewCard key={`${m.name}-${i}`} member={m} />
@@ -458,7 +471,7 @@ export default function InitialRegistrationScreen({ store }: { store: AppStore }
             </section>
 
             <ConsentCheck count={crew.length} checked={consent} onChange={setConsent} />
-            <Button onClick={submit}>최초 승선원 등록 제출</Button>
+            <Button onClick={submit}>선원 명단 등록 제출</Button>
           </>
         )}
       </div>

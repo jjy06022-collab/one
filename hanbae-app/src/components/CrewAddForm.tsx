@@ -189,7 +189,7 @@ export default function CrewAddForm({ title, onAdd, onError }: Props) {
       />
       <Button type="submit" variant="secondary">
         <Icon name="plus" size={20} />
-        승선원 추가
+        선원 추가
       </Button>
     </form>
   )

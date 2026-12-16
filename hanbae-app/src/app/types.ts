@@ -67,7 +67,6 @@ export interface Vessel {
   maxCrew?: number
   /** 어선 소유자 — null이면 선장과 같음 */
   owner?: Owner | null
-  reportStatus: '정상' | '확인 필요'
 }
 
 export type IdType = '주민등록번호' | '외국인등록번호' | '여권번호'
@@ -155,6 +154,8 @@ export interface Submission {
   vesselName: string
   crewCount: number
   status: Report['status']
+  /** 출항한 뒤 잘못 체크한 인원을 고친 신고 */
+  fixed?: boolean
 }
 
 export interface Toast {

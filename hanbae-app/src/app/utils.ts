@@ -60,7 +60,7 @@ export const sameId = (a: string, b: string) =>
  */
 export function checkCrewList(list: { role: string }[], maxCrew?: number) {
   const captains = list.filter((m) => m.role === '선장').length
-  if (captains === 0) return '선장을 명부에 1명 넣어 주세요.'
+  if (captains === 0) return '선장이 1명 있어야 해요.'
   if (captains > 1) return '선장은 1명만 넣을 수 있어요.'
   if (maxCrew && list.length > maxCrew) return `최대승선인원(${maxCrew}명)을 넘었어요.`
   return null

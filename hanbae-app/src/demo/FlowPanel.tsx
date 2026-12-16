@@ -38,13 +38,13 @@ const FLOWS: FlowRow[] = [
     ],
   },
   {
-    title: '최초 승선원 등록',
+    title: '선원 명단 최초 등록',
     sequence: true,
     nodes: [
       { label: '홈', screen: 'home' },
       { label: '① 선장·소유자', screen: 'initialRegistration', step: 0 },
       { label: '② 어선 제원', screen: 'initialRegistration', step: 1 },
-      { label: '③ 승선원 명부', screen: 'initialRegistration', step: 2 },
+      { label: '③ 선원 명단', screen: 'initialRegistration', step: 2 },
       { label: '④ 확인', screen: 'initialRegistration', step: 3 },
       { label: '신고 완료', screen: 'complete' },
     ],
@@ -73,7 +73,7 @@ const FLOWS: FlowRow[] = [
     title: '하단 메뉴',
     nodes: [
       { label: '홈', screen: 'home' },
-      { label: '승선원', screen: 'crew' },
+      { label: '선원 명단', screen: 'crew' },
       { label: '신고 이력', screen: 'history' },
       { label: '알림', screen: 'notifications' },
     ],

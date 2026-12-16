@@ -10,8 +10,10 @@ interface Props {
   sunTimes: SunTimes
   /** 글씨 크기 시트 열기 */
   onTextSize: () => void
-  /** 122 긴급신고 시트 열기 */
+  /** 119 긴급신고 시트 열기 */
   onEmergency: () => void
+  /** 입항 확인 시트 열기 */
+  onArrive: () => void
 }
 
 const SKY_ICON = { dawn: 'sunrise', day: 'sun', sunset: 'sunset', night: 'moon' } as const
@@ -26,8 +28,8 @@ const GREETING: Record<SkyPhase, string> = {
  * 홈 — 회색 바탕 위 카드 묶음.
  * 맨 위 하늘 카드(시간대별 하늘 + 승선 현황) → 긴급신고 → 신고하기 → 최근 신고
  */
-export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEmergency }: Props) {
-  const { state, navigate, arrive } = store
+export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEmergency, onArrive }: Props) {
+  const { state, navigate } = store
   const { voyage } = state
   const { vessel, crew, reports, captain } = state
   const atSea = voyage.status === 'sea'
@@ -71,8 +73,8 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
             </p>
             <p className="hero-meta">
               <span className="hero-status">
-                <Icon name={vessel.reportStatus === '정상' ? 'check' : 'bell'} size={14} />
-                신고 상태 {vessel.reportStatus}
+                <Icon name={atSea ? 'check' : 'ship'} size={14} />
+                {atSea ? '승선 신고 완료' : registered.length ? '출항 전' : '선원 등록 필요'}
               </span>
               <span aria-hidden="true">·</span>
               <span>{vessel.tonnage}</span>
@@ -85,16 +87,16 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
           </div>
         </section>
 
-        {/* 해상 사고 긴급신고 — 누르면 122 전화 버튼과 전파가 안 닿을 때 안내가 있는 시트가 열림 */}
-        <button type="button" className="emergency-call" onClick={onEmergency} aria-label="해양경찰 긴급신고 122 열기">
+        {/* 해상 사고 긴급신고 — 누르면 119 전화 버튼과 전파가 안 닿을 때 안내가 있는 시트가 열림 */}
+        <button type="button" className="emergency-call" onClick={onEmergency} aria-label="해양사고 긴급신고 119 열기">
           <span className="emergency-icon">
             <Icon name="phone" size={20} />
           </span>
           <span className="emergency-text">
-            <strong>해양경찰 긴급신고</strong>
+            <strong>해양사고 긴급신고</strong>
             <span>해상 사고·조난 시 바로 전화</span>
           </span>
-          <span className="emergency-number">122</span>
+          <span className="emergency-number">119</span>
         </button>
 
         {/* 출항·입항 — 나갈 때마다 온 사람만 체크하면 승선 신고가 됨 */}
@@ -123,42 +125,59 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
                   <strong>출항 중 · {voyage.since} 출항</strong>
                   <span>{voyage.crewCount}명 승선 신고 완료</span>
                 </span>
-                <button type="button" className="toggle-btn" onClick={arrive}>
+                <button type="button" className="toggle-btn" onClick={onArrive}>
                   입항
                 </button>
               </div>
             )}
+            {atSea && (
+              <button type="button" className="action-row" onClick={() => navigate('departureCheck')}>
+                <span className="action-icon tone-gray">
+                  <Icon name="crew" />
+                </span>
+                <span className="action-text">
+                  <strong>탄 사람 고치기</strong>
+                  <span>잘못 체크했으면 바로 고쳐요</span>
+                </span>
+                <Icon name="chevron" size={20} />
+              </button>
+            )}
           </div>
         </section>
 
-        {/* 핵심 기능 두 가지 — 같은 형태·같은 크기 */}
-        <section className="card" aria-labelledby="actions-title">
-          <h2 id="actions-title" className="card-title">
-            신고하기
-          </h2>
-          <div className="action-list">
-            <button type="button" className="action-row" onClick={() => navigate('initialRegistration')}>
-              <span className="action-icon tone-blue">
-                <Icon name="plus" />
-              </span>
-              <span className="action-text">
-                <strong>최초 승선원 등록</strong>
-                <span>어선과 승선원을 처음 등록해요</span>
-              </span>
-              <Icon name="chevron" size={20} />
-            </button>
-            <button type="button" className="action-row" onClick={() => navigate('crewChange')}>
-              <span className="action-icon tone-teal">
-                <Icon name="swap" />
-              </span>
-              <span className="action-text">
-                <strong>선원 명단 관리</strong>
-                <span>계속 일하는 선원을 넣고 빼요</span>
-              </span>
-              <Icon name="chevron" size={20} />
-            </button>
-          </div>
-        </section>
+        {/* 선원 명단 — 등록 전에는 최초 등록, 등록한 뒤에는 명단 관리만 보임. 출항 중에는 못 바꾸므로 숨김 */}
+        {!atSea && (
+          <section className="card" aria-labelledby="actions-title">
+            <h2 id="actions-title" className="card-title">
+              선원 명단
+            </h2>
+            <div className="action-list">
+              {crew.length === 0 ? (
+                <button type="button" className="action-row" onClick={() => navigate('initialRegistration')}>
+                  <span className="action-icon tone-blue">
+                    <Icon name="plus" />
+                  </span>
+                  <span className="action-text">
+                    <strong>선원 명단 등록</strong>
+                    <span>어선과 선원을 처음 한 번 등록해요</span>
+                  </span>
+                  <Icon name="chevron" size={20} />
+                </button>
+              ) : (
+                <button type="button" className="action-row" onClick={() => navigate('crewChange')}>
+                  <span className="action-icon tone-teal">
+                    <Icon name="swap" />
+                  </span>
+                  <span className="action-text">
+                    <strong>선원 명단 관리</strong>
+                    <span>계속 일하는 선원을 넣고 빼요</span>
+                  </span>
+                  <Icon name="chevron" size={20} />
+                </button>
+              )}
+            </div>
+          </section>
+        )}
 
         {/* 최근 신고 */}
         <section className="card" aria-labelledby="recent-title">

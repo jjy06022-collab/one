@@ -18,6 +18,7 @@ type Action =
   | { type: 'submitInitialRegistration'; vessel: Vessel; crew: CrewInput[]; reporter: Captain; date: Date }
   | { type: 'submitCrewChange'; change: CrewChange; date: Date }
   | { type: 'depart'; ids: string[]; added: CrewInput[]; date: Date }
+  | { type: 'fixBoarding'; ids: string[]; added: CrewInput[]; date: Date }
   | { type: 'arrive' }
   | { type: 'setRegStep'; step: number }
   | { type: 'jump'; screen: ScreenId; regStep: number }
@@ -151,6 +152,8 @@ function reducer(state: AppState, action: Action): AppState {
         ...state,
         captain: action.captain,
         vessel: action.vessel ? { ...state.vessel, ...action.vessel } : state.vessel,
+        // 새로 가입한 선장은 아직 등록한 선원이 없음 — 홈에 '선원 명단 등록'이 먼저 보임
+        ...(action.vessel && { crew: [], reports: [], notices: [], lastAboard: [] }),
         screen: 'home',
       }
     case 'submitInitialRegistration':
@@ -202,6 +205,34 @@ function reducer(state: AppState, action: Action): AppState {
         lastAboard: aboard,
       }
     }
+    case 'fixBoarding': {
+      // 잘못 체크하고 출항했을 때 — 출항 시각은 그대로 두고 탄 사람만 고쳐 다시 신고
+      const crew = [
+        ...state.crew
+          .map((m) => ({ ...m, aboard: action.ids.includes(m.id) }))
+          .filter((m) => m.aboard || !m.daily),
+        ...newCrew(action.added, true),
+      ]
+      const aboard = crew.filter((m) => m.aboard)
+      const next = addReport(
+        state,
+        'boarding',
+        `승선 인원 고침 ${state.voyage.crewCount}명 → ${aboard.length}명`,
+        action.date,
+        { vessel: state.vessel, crew },
+      )
+      return {
+        ...next,
+        lastSubmission: next.lastSubmission && { ...next.lastSubmission, fixed: true },
+        voyage: { ...state.voyage, crewCount: aboard.length },
+        checks: state.checks.map((c, i) =>
+          i === state.checks.length - 1
+            ? { ...c, crewCount: aboard.length, daily: aboard.filter((m) => m.daily).length }
+            : c,
+        ),
+        lastAboard: aboard.map((m) => m.id),
+      }
+    }
     case 'arrive':
       // 입항하면 모두 내린 것 — 체크를 비우고 일일 선원은 명단에서 뺌 (같은 날 다시 나가면 새로 체크)
       return {
@@ -243,6 +274,10 @@ export function useAppStore() {
     (ids: string[], added: CrewInput[]) => dispatch({ type: 'depart', ids, added, date: new Date() }),
     [],
   )
+  const fixBoarding = useCallback(
+    (ids: string[], added: CrewInput[]) => dispatch({ type: 'fixBoarding', ids, added, date: new Date() }),
+    [],
+  )
   const arrive = useCallback(() => dispatch({ type: 'arrive' }), [])
   const setRegStep = useCallback((step: number) => dispatch({ type: 'setRegStep', step }), [])
   const jumpTo = useCallback(
@@ -269,6 +304,7 @@ export function useAppStore() {
   return {
     state,
     depart,
+    fixBoarding,
     arrive,
     navigate,
     login,

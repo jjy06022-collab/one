@@ -16,7 +16,6 @@ export const INITIAL_VESSEL: Vessel = {
   avgFishingDays: 1,
   maxCrew: 8,
   owner: null,
-  reportStatus: '정상',
 }
 
 /** 예시 데이터의 등록번호는 형식만 맞춘 가짜 번호 */
@@ -59,7 +58,7 @@ export const INITIAL_REPORTS: Report[] = [
 export const INITIAL_NOTICES: Notice[] = [
   {
     id: 'n1',
-    title: '최초 승선원 등록이 처리됐어요',
+    title: '선원 명단 등록이 처리됐어요',
     body: '접수번호 HB-20261201-0001 · 선원 5명',
     date: '2026.12.01',
     read: true,
@@ -91,11 +90,11 @@ export const STATUS_TONE: Record<Report['status'], string> = {
   '처리 완료': ' is-done',
 }
 
-export const REPORT_TITLE = { initial: '최초 승선원 등록이', boarding: '승선 신고가', change: '선원 명단 변경이' } as const
+export const REPORT_TITLE = { initial: '선원 명단 등록이', boarding: '승선 신고가', change: '선원 명단 변경이' } as const
 
 export const TABS: { id: TabId; label: string }[] = [
   { id: 'home', label: '홈' },
-  { id: 'crew', label: '승선원' },
+  { id: 'crew', label: '선원 명단' },
   { id: 'history', label: '신고 이력' },
   { id: 'notifications', label: '알림' },
 ]

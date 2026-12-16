@@ -4,8 +4,8 @@ import Icon from './Icon'
 import type { Voyage } from '../app/types'
 
 /**
- * 해양경찰 긴급신고 — 홈의 122 카드를 누르면 아래에서 올라오는 시트
- * 122 전화 버튼 + 휴대폰 전파가 안 닿는 먼바다에서 쓸 선박 장비 안내
+ * 해양사고 긴급신고 — 홈의 119 카드를 누르면 아래에서 올라오는 시트
+ * 119 전화 버튼(해양 신고 122는 2016년 119로 통합) + 휴대폰 전파가 안 닿는 먼바다에서 쓸 선박 장비 안내
  * (VHF 16번은 국제 조난·안전 호출 채널, V-Pass는 어선위치발신장치의 구조 요청 버튼)
  */
 export default function EmergencySheet({
@@ -40,13 +40,13 @@ export default function EmergencySheet({
       <div className="sheet" role="dialog" aria-modal="true" aria-labelledby="emergency-title" ref={sheetRef}>
         <span className="sheet-grip" aria-hidden="true" />
         <div>
-          <h2 id="emergency-title">해양경찰 긴급신고</h2>
-          <p className="muted">해상 사고·조난·인명 구조가 필요할 때 바로 전화하세요.</p>
+          <h2 id="emergency-title">해양사고 긴급신고</h2>
+          <p className="muted">바다에서 난 사고라고 말하고, 배 이름과 위치를 알려 주세요.</p>
         </div>
 
-        <a className="btn btn-danger" href="tel:122">
+        <a className="btn btn-danger" href="tel:119">
           <Icon name="phone" size={22} />
-          122에 전화하기
+          119에 전화하기
         </a>
 
         {/* 해경과 함께 쓰기 — 해경은 한배로 받은 명부를 이미 보고 있음 */}
@@ -60,7 +60,7 @@ export default function EmergencySheet({
               ? ` · ${voyage.since} 승선 체크 후 출항`
               : ' · 정박 중'}
           </p>
-          <span>전화로 인원·이름을 하나하나 말하지 않아도, 해경이 한배 명부로 바로 확인해요.</span>
+          <span>배 이름만 알면, 누가 탔는지는 해경이 한배 명부로 바로 확인해요.</span>
         </section>
 
         <section className="sheet-guide" aria-labelledby="no-signal-title">

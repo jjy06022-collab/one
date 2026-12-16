@@ -15,7 +15,7 @@ export default function ConsentCheck({
     <label className="checkbox consent">
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span>
-        승선원 {count}명에게 개인정보(등록번호·연락처·주소)를 해경 신고에 쓴다고 알리고 동의를 받았어요
+        선원 {count}명에게 개인정보(등록번호·연락처·주소)를 해경 신고에 쓴다고 알리고 동의를 받았어요
         <small>승선원 신고와 사고 때 구조에만 쓰여요.</small>
       </span>
     </label>

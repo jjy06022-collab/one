@@ -22,6 +22,7 @@ import CoastGuardPanel from '../demo/CoastGuardPanel'
 import DepartureCheckScreen from '../screens/DepartureCheckScreen'
 import TextSizeSheet from '../components/TextSizeSheet'
 import EmergencySheet from '../components/EmergencySheet'
+import ArriveSheet from '../components/ArriveSheet'
 import { useTextScale } from './textScale'
 
 export default function App() {
@@ -33,6 +34,8 @@ export default function App() {
   const closeTextSize = useCallback(() => setTextSizeOpen(false), [])
   const [emergencyOpen, setEmergencyOpen] = useState(false)
   const closeEmergency = useCallback(() => setEmergencyOpen(false), [])
+  const [arriveOpen, setArriveOpen] = useState(false)
+  const closeArrive = useCallback(() => setArriveOpen(false), [])
 
   // 화면 이동 시 항상 맨 위로
   useEffect(() => {
@@ -62,6 +65,7 @@ export default function App() {
             sunTimes={sunTimes}
             onTextSize={() => setTextSizeOpen(true)}
             onEmergency={() => setEmergencyOpen(true)}
+            onArrive={() => setArriveOpen(true)}
           />
         )
       case 'initialRegistration':
@@ -103,6 +107,16 @@ export default function App() {
         {state.toast && <Toast key={state.toast.id} toast={state.toast} />}
         {textSizeOpen && (
           <TextSizeSheet value={textScale.id} onChange={textScale.change} onClose={closeTextSize} />
+        )}
+        {arriveOpen && (
+          <ArriveSheet
+            crewCount={state.voyage.crewCount ?? 0}
+            onConfirm={() => {
+              store.arrive()
+              closeArrive()
+            }}
+            onClose={closeArrive}
+          />
         )}
         {emergencyOpen && (
           <EmergencySheet

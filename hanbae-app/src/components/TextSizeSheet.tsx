@@ -44,7 +44,7 @@ export default function TextSizeSheet({ value, onChange, onClose }: Props) {
         <span className="sheet-grip" aria-hidden="true" />
         <h2 id="text-size-title">글씨 크기</h2>
         <p className="sheet-preview">
-          제주 ○○호 승선원 3명
+          제주 ○○호 선원 5명
           <span>바다에서도 잘 보이는 크기로 골라 주세요.</span>
         </p>
         <div className="size-options" role="radiogroup" aria-labelledby="text-size-title" onKeyDown={onArrow}>

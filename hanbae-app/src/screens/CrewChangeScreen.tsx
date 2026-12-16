@@ -127,7 +127,7 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
 
             <section className="card" aria-labelledby="current-title">
               <div className="card-head">
-                <h2 id="current-title">우리 배 선원</h2>
+                <h2 id="current-title">선원 명단</h2>
                 <span className="chip chip-blue">
                   등록 {beforeCount}명
                 </span>

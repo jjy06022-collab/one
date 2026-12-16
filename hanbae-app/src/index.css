@@ -51,7 +51,8 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; background: #e9ecf0; }
+/* 한글 단어가 줄 끝에서 중간에 끊기지 않게 */
+body { margin: 0; background: #e9ecf0; word-break: keep-all; overflow-wrap: anywhere; }
 h1, h2, h3, p, dl, dd { margin: 0; }
 button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
