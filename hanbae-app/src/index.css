@@ -201,22 +201,11 @@ button { -webkit-tap-highlight-color: transparent; }
 .action-text > span { font-size: calc(14px * var(--text-scale)); font-weight: 500; color: var(--text-3); }
 .status-badge { display: inline-flex; align-items: center; height: 26px; padding: 0 9px; border-radius: 8px; background: var(--blue-soft); color: var(--blue); font-size: calc(13px * var(--text-scale)); font-weight: 600; white-space: nowrap; }
 .status-badge.is-done { background: var(--green-soft); color: var(--green); }
-.status-badge.is-wait { background: var(--fill); color: var(--text-3); }
 
-/* 전파 없음 · 보관 중 안내 (홈) */
-.signal-card { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 16px; padding: 16px; border-radius: var(--r-card); background: #fff; }
-.signal-icon { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--fill); color: var(--text-2); }
-.signal-text { display: flex; flex-direction: column; gap: 2px; }
-.signal-text strong { font-size: calc(16px * var(--text-scale)); font-weight: 700; }
-.signal-text span { font-size: calc(14px * var(--text-scale)); color: var(--text-3); line-height: 1.45; }
+/* 회색 안내 상자 — 변동 신고에서 미리 표시된 하선 안내 */
+.info-note { display: flex; gap: 8px; align-items: flex-start; padding: 16px; border-radius: 14px; background: var(--fill); color: var(--text-2); font-size: calc(14px * var(--text-scale)); line-height: 1.5; }
+.info-note svg { flex: none; margin-top: 1px; }
 
-/* 제출 버튼 위 — 전파 없음 안내 */
-.offline-note { display: flex; gap: 8px; align-items: flex-start; padding: 16px; border-radius: 14px; background: var(--fill); color: var(--text-2); font-size: calc(14px * var(--text-scale)); line-height: 1.5; }
-.offline-note svg { flex: none; margin-top: 1px; }
-
-/* 완료 화면 — 전송 대기 */
-.complete-check.is-wait { background: var(--fill); color: var(--text-2); }
-.badge.badge-wait { background: var(--fill); color: var(--text-3); }
 .empty { padding: 16px; border-radius: 16px; background: var(--fill); text-align: center; color: var(--text-3); font-size: calc(15px * var(--text-scale)); }
 .device-gray .empty { background: #fff; }
 .card .empty { background: var(--fill); }
@@ -546,7 +535,6 @@ button { -webkit-tap-highlight-color: transparent; }
 .cg-facts dd { margin: 4px 0 0; font-size: 14px; font-weight: 700; color: var(--text); line-height: 1.4; }
 .cg-facts dd.is-ok { color: var(--green); }
 .cg-facts dd.is-warn { color: var(--orange); }
-.cg-note { padding: 12px 14px; border-radius: 12px; background: var(--blue-soft); font-size: 13px; line-height: 1.55; color: var(--text-2); }
 .cg-table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .cg-table caption { text-align: left; padding-bottom: 8px; font-size: 13px; font-weight: 600; color: var(--text-3); }
 .cg-table th, .cg-table td { padding: 10px 8px; border-bottom: 1px solid var(--fill-2); text-align: left; font-weight: 500; }

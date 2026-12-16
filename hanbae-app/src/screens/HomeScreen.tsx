@@ -27,9 +27,8 @@ const GREETING: Record<SkyPhase, string> = {
  * 맨 위 하늘 카드(시간대별 하늘 + 승선 현황) → 긴급신고 → 신고하기 → 최근 신고
  */
 export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEmergency }: Props) {
-  const { state, navigate, online, waitingCount, sendableCount, arrive } = store
+  const { state, navigate, arrive } = store
   const { voyage } = state
-  const sending = sendableCount > 0
   const { vessel, crew, reports, captain } = state
   const aboardCount = crew.filter((m) => m.aboard).length
   const recent = reports[0]
@@ -95,27 +94,6 @@ export default function HomeScreen({ store, skyPhase, sunTimes, onTextSize, onEm
           </span>
           <span className="emergency-number">122</span>
         </button>
-
-        {/* 전파가 없거나 보관한 신고가 있을 때만 — 신고는 그대로 쓸 수 있다는 안내 */}
-        {(!online || waitingCount > 0) && (
-          <section className="signal-card" aria-live="polite">
-            <span className="signal-icon">
-              <Icon name={sending ? 'wait' : !online ? 'nosignal' : 'ship'} size={20} />
-            </span>
-            <span className="signal-text">
-              <strong>
-                {waitingCount > 0 ? `보낼 신고 ${waitingCount}건 보관 중` : '지금은 전파가 없어요'}
-              </strong>
-              <span>
-                {sending
-                  ? '보내는 중이에요…'
-                  : !online
-                    ? '신고는 그대로 하세요. 전파가 잡히면 자동으로 보내요.'
-                    : '출항 중이라 입항하면 자동으로 보내요.'}
-              </span>
-            </span>
-          </section>
-        )}
 
         {/* 출항·입항 — 출항 전에 명부와 실제 인원이 같은지 확인 */}
         <section className="card" aria-labelledby="voyage-title">

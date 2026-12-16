@@ -1,6 +1,6 @@
 import { DISEMBARK_REASONS, INITIAL_REPORTS, NATIONALITIES } from '../app/constants'
 import type { AppState } from '../app/types'
-import { DELAY_BUCKETS, SAMPLE_STATS, delayBucket } from './sampleStats'
+import { SAMPLE_STATS } from './sampleStats'
 
 interface Row {
   label: string
@@ -35,11 +35,6 @@ function Bars({ rows, unit }: { rows: Row[]; unit: string }) {
   )
 }
 
-const formatMinutes = (min: number) => {
-  const m = Math.round(min)
-  return m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간 ${m % 60}분`
-}
-
 /**
  * 목업 밖 기관용 패널 — 이 앱이 쌓는 데이터를 해경·정책 기관 관점에서 집계해 보여 줌
  * 가상 예시(어선 120척 · 6개월) 위에, 목업에서 한 신고·하선이 바로 더해짐 (+N 표시)
@@ -47,8 +42,6 @@ const formatMinutes = (min: number) => {
 export default function DataPanel({ state }: { state: AppState }) {
   // 목업에서 새로 한 신고 (처음부터 있던 예시 신고는 제외)
   const liveReports = state.reports.slice(0, state.reports.length - INITIAL_REPORTS.length)
-  const liveSent = liveReports.filter((r) => r.status !== '전송 대기')
-  const liveWaiting = liveReports.length - liveSent.length
 
   // 하선 사유
   const reasonRows: Row[] = DISEMBARK_REASONS.map((reason) => {
@@ -66,26 +59,6 @@ export default function DataPanel({ state }: { state: AppState }) {
   }).filter((r) => r.value > 0)
   const crewTotal = nationRows.reduce((s, r) => s + r.value, 0)
   const foreign = crewTotal - (nationRows.find((r) => r.label === '한국')?.value ?? 0)
-
-  // 보관했다가 보낸 신고의 지연 시간
-  const liveDelays = DELAY_BUCKETS.map(() => 0)
-  let liveDelayedMinutes = 0
-  let liveDelayed = 0
-  for (const r of liveSent) {
-    if (r.queuedAt && r.sentAt) {
-      const min = (r.sentAt - r.queuedAt) / 60000
-      liveDelays[delayBucket(min)]++
-      liveDelayedMinutes += min
-      liveDelayed++
-    } else liveDelays[0]++
-  }
-  const delayRows: Row[] = DELAY_BUCKETS.map((label, i) => ({
-    label,
-    value: SAMPLE_STATS.delays[i] + liveDelays[i],
-    live: liveDelays[i],
-  }))
-  const delayedCount = delayRows.slice(1).reduce((s, r) => s + r.value, 0)
-  const avgDelay = (SAMPLE_STATS.delayedMinutes + liveDelayedMinutes) / (delayedCount || 1)
 
   // 출항 전 승선 확인
   const liveMatched = state.checks.filter((c) => c.matched).length
@@ -120,8 +93,8 @@ export default function DataPanel({ state }: { state: AppState }) {
         </div>
         <div className="data-kpi">
           <dt>접수된 신고</dt>
-          <dd>{(SAMPLE_STATS.reports + liveSent.length).toLocaleString()}건</dd>
-          <small>{liveWaiting > 0 ? `전송 대기 ${liveWaiting}건은 보낸 뒤에 더해져요` : '최초 등록 + 변동 신고'}</small>
+          <dd>{(SAMPLE_STATS.reports + liveReports.length).toLocaleString()}건</dd>
+          <small>최초 등록 + 변동 신고</small>
         </div>
         <div className="data-kpi">
           <dt>외국인 선원 비율</dt>
@@ -136,11 +109,6 @@ export default function DataPanel({ state }: { state: AppState }) {
           <small>
             하선 {disembarkTotal.toLocaleString()}명 중 {runaway}명 · 이탈 의심
           </small>
-        </div>
-        <div className="data-kpi">
-          <dt>보관 후 전송 평균 지연</dt>
-          <dd>{formatMinutes(avgDelay)}</dd>
-          <small>전파가 없어 늦게 들어간 신고 {delayedCount}건 기준</small>
         </div>
       </dl>
 
@@ -173,16 +141,6 @@ export default function DataPanel({ state }: { state: AppState }) {
           <Bars rows={nationRows} unit="명" />
           <p className="data-use">
             <strong>활용</strong> 통역·다국어 안전교육이 필요한 항구를 고르고, 사고 때 실제 승선자를 바로 확인해요.
-          </p>
-        </section>
-
-        <section className="data-block" aria-labelledby="data-delay">
-          <h3 id="data-delay">신고가 들어가기까지 걸린 시간</h3>
-          <p>전파가 없어 휴대폰에 보관했다가 보낸 신고 포함</p>
-          <Bars rows={delayRows} unit="건" />
-          <p className="data-use">
-            <strong>활용</strong> 오래 늦은 신고가 많은 항구·업종은 통신 사각지대예요. 통신 장비 지원 우선순위를 정하는
-            근거가 돼요.
           </p>
         </section>
       </div>

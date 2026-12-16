@@ -113,20 +113,9 @@ export interface Report {
   type: ReportType
   date: string
   summary: string
-  /** 전송 대기: 전파가 없어 휴대폰에 보관 중 — 전파가 잡히면 자동으로 보내고 접수번호를 받음 */
-  status: '전송 대기' | '접수 완료' | '처리 중' | '처리 완료'
-  /** 전송 대기 중에는 빈 문자열 */
+  status: '접수 완료' | '처리 중' | '처리 완료'
   receiptNo: string
-  /** 보관한 시각 (ms) — 전송 때 얼마나 늦게 들어갔는지 계산 (통신 불가 구간 데이터) */
-  queuedAt?: number
-  /** 실제로 보낸 시각 (ms) */
-  sentAt?: number
-  /** 전송 대기인 이유 */
-  holdReason?: HoldReason
 }
-
-/** 신고를 바로 못 보내는 이유 — signal: 전파 없음, sea: 출항 중(변동 신고는 입항 뒤에만 받음) */
-export type HoldReason = 'signal' | 'sea'
 
 /** 출항·입항 상태 */
 export interface Voyage {
@@ -177,7 +166,6 @@ export interface Submission {
   vesselName: string
   crewCount: number
   status: Report['status']
-  holdReason?: HoldReason
 }
 
 export interface Toast {
@@ -185,9 +173,6 @@ export interface Toast {
   message: string
   tone: 'success' | 'error'
 }
-
-/** 통신 상태 미리보기 — auto: 기기의 실제 연결 상태, off: 먼바다처럼 전파 없음 */
-export type SignalPreview = 'auto' | 'off'
 
 export interface AppState {
   screen: ScreenId
@@ -208,6 +193,6 @@ export interface AppState {
   /** 신고 진행 단계 — 최초 등록(0: 선장·소유자, 1: 어선 제원, 2: 승선원 명부, 3: 확인), 변동 신고(0: 변동 선택, 1: 확인) */
   regStep: number
   /** 사용자 플로우 패널에서 화면으로 바로 이동할 때 사용. sky: 하늘 미리보기 ('auto'면 실제 시각) */
-  demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto'; signal: SignalPreview }
+  demo: { key: number; prefill: boolean; sky: SkyPhase | 'auto' }
   toast: Toast | null
 }

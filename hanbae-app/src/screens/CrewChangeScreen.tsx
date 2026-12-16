@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import Button from '../components/Button'
-import OfflineNote from '../components/OfflineNote'
 import ConsentCheck from '../components/ConsentCheck'
 import Field, { SelectField } from '../components/Field'
 import Header from '../components/Header'
@@ -112,6 +111,19 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
     goTo(1)
   }
 
+  // 변동 신고는 출항 전에 — 출항 중에는 해경도 받지 않음
+  if (state.voyage.status === 'sea') {
+    return (
+      <div className="screen">
+        <Header title="승선원 변동 신고" onBack={() => navigate('home')} />
+        <div className="screen-body stack">
+          <p className="empty">출항 중에는 변동 신고를 받지 않아요. 입항한 뒤, 다음 출항 전에 신고해 주세요.</p>
+          <Button onClick={() => navigate('home')}>홈으로 이동</Button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="screen">
       <Header title="승선원 변동 신고" onBack={() => (step === 0 ? navigate('home') : goTo(0))} />
@@ -122,7 +134,7 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
           <>
             <h2 className="section-title">누가 타고 내리나요?</h2>
             {state.changeDraft.length > 0 && (
-              <p className="offline-note" role="note">
+              <p className="info-note" role="note">
                 출항 전 확인에서 안 탄 사람을 하선으로 표시해 두었어요. 명부에 없는 사람이 탔다면 아래에서 추가해 주세요.
               </p>
             )}
@@ -304,7 +316,6 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
             )}
 
             {added.length > 0 && <ConsentCheck count={added.length} checked={consent} onChange={setConsent} />}
-            {store.holdChange && <OfflineNote reason={store.holdChange} />}
             <div className="stack-sm">
               <Button
                 onClick={() =>
@@ -313,7 +324,7 @@ export default function CrewChangeScreen({ store }: { store: AppStore }) {
                     : submitCrewChange(change)
                 }
               >
-                {store.holdChange ? '휴대폰에 보관하기' : '변동 신고 제출'}
+                변동 신고 제출
               </Button>
               <Button variant="secondary" onClick={() => goTo(0)}>
                 변동 내용 수정하기

@@ -13,8 +13,6 @@ interface CgVessel {
   since?: string
   checkedAt?: string
   roster: SampleRosterRow[]
-  /** 선장 휴대폰에 보관 중인(입항 뒤 보낼) 신고 수 */
-  held: number
   live: boolean
 }
 
@@ -48,10 +46,9 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
         birthYear: m.idType === '여권번호' ? null : birthYearFromId(m.idNumber),
         phone: m.phone ?? '',
       })),
-    held: state.reports.filter((r) => r.status === '전송 대기').length,
     live: true,
   }
-  const vessels: CgVessel[] = [liveVessel, ...SAMPLE_VESSELS.map((v) => ({ ...v, held: 0, live: false }))]
+  const vessels: CgVessel[] = [liveVessel, ...SAMPLE_VESSELS.map((v) => ({ ...v, live: false }))]
   const selected = vessels.find((v) => v.id === selectedId) ?? liveVessel
   const atSeaCount = vessels.filter((v) => v.since).length
 
@@ -147,13 +144,6 @@ export default function CoastGuardPanel({ state }: { state: AppState }) {
               </dd>
             </div>
           </dl>
-
-          {selected.held > 0 && (
-            <p className="cg-note">
-              선장 휴대폰에 보관 중인 신고 {selected.held}건 — 출항 중 변동 신고는 받지 않으므로 지금 명부는 출항 때
-              확인한 그대로예요. 입항하면 자동으로 들어와요.
-            </p>
-          )}
 
           <table className="cg-table">
             <caption>승선원 명부 (구조 목적 열람)</caption>

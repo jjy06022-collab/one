@@ -19,20 +19,6 @@ export const SAMPLE_STATS = {
     string,
     number
   >,
-  /** 휴대폰에 보관했다가 보낸 신고까지 걸린 시간 */
-  delays: [1420, 96, 58, 41, 17],
-  /** 보관했다가 보낸 신고 212건의 지연 시간 합 (분) */
-  delayedMinutes: 18780,
   /** 출항 전 승선 확인 — 명부와 일치 / 불일치 발견(변동 신고로 고친 뒤 출항) */
   checks: { matched: 2766, mismatched: 74 },
-}
-
-/** 지연 구간 — SAMPLE_STATS.delays와 같은 순서 */
-export const DELAY_BUCKETS = ['바로 접수', '10분 이내', '10분~1시간', '1~6시간', '6시간 이상'] as const
-
-export function delayBucket(minutes: number) {
-  if (minutes < 10) return 1
-  if (minutes < 60) return 2
-  if (minutes < 360) return 3
-  return 4
 }

@@ -85,9 +85,8 @@ export const DISEMBARK_REASONS: readonly DisembarkReason[] = ['계약 만료', '
 export const REPORT_TYPE_LABEL = { initial: '최초 등록', change: '변동 신고' } as const
 
 /** 완료·알림 문구 (조사까지 맞춘 전체 이름) */
-/** 처리 상태 배지 색 — 전송 대기(회색) · 접수 완료/처리 중(파랑) · 처리 완료(초록) */
+/** 처리 상태 배지 색 — 접수 완료/처리 중(파랑) · 처리 완료(초록) */
 export const STATUS_TONE: Record<Report['status'], string> = {
-  '전송 대기': ' is-wait',
   '접수 완료': '',
   '처리 중': '',
   '처리 완료': ' is-done',

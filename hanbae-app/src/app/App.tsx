@@ -119,9 +119,6 @@ export default function App() {
         onJump={store.jumpTo}
         sky={state.demo.sky}
         autoPhase={getSkyPhase(now, sunTimes)}
-        signal={state.demo.signal}
-        deviceOnline={store.deviceOnline}
-        onSignalChange={store.setSignalPreview}
         onSkyChange={(sky) => {
           store.setSkyPreview(sky)
           if (state.screen !== 'home') store.jumpTo('home')
